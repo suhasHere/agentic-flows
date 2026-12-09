@@ -23,7 +23,7 @@
   --ok: #1f8a5b; --ok-bg: rgba(31,138,91,.09); --ok-text: #136440;
   --trust: #c98a06; --trust-bg: rgba(214,152,20,.14); --trust-text: #8a5d00;
   --l0: #7d8aa3; --l1: #3a5fb0; --l2: #c98a06; --l3: #12957c;
-  --o-maya: #d6457a; --o-google: #2f7be0; --o-muse: #7b5cf0; --o-expedia: #c98300;
+  --o-maya: #d6457a; --o-google: #2f7be0; --o-pip: #7b5cf0; --o-expedia: #c98300;
   --o-airbnb: #e2574c; --o-paypal: #138cb2; --o-indep: #6f7d92;
 }
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
     --ok: #3fbf86; --ok-bg: rgba(63,191,134,.12); --ok-text: #8fe3bd;
     --trust: #f0b43c; --trust-bg: rgba(240,180,60,.15); --trust-text: #ffd27a;
     --l0: #8e9bb4; --l1: #8fb0ff; --l2: #f0b43c; --l3: #3fd1b1;
-    --o-maya: #f0739f; --o-google: #6ea6ff; --o-muse: #a58cff; --o-expedia: #f1b43c;
+    --o-maya: #f0739f; --o-google: #6ea6ff; --o-pip: #a58cff; --o-expedia: #f1b43c;
     --o-airbnb: #ff8a7f; --o-paypal: #4cc3e6; --o-indep: #9aa8c2;
   }
 }
@@ -55,7 +55,7 @@
   --ok: #3fbf86; --ok-bg: rgba(63,191,134,.12); --ok-text: #8fe3bd;
   --trust: #f0b43c; --trust-bg: rgba(240,180,60,.15); --trust-text: #ffd27a;
   --l0: #8e9bb4; --l1: #8fb0ff; --l2: #f0b43c; --l3: #3fd1b1;
-  --o-maya: #f0739f; --o-google: #6ea6ff; --o-muse: #a58cff; --o-expedia: #f1b43c;
+  --o-maya: #f0739f; --o-google: #6ea6ff; --o-pip: #a58cff; --o-expedia: #f1b43c;
   --o-airbnb: #ff8a7f; --o-paypal: #4cc3e6; --o-indep: #9aa8c2;
 }
 * { box-sizing: border-box; }
@@ -255,11 +255,30 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .seq .lbl { text-align: center; font-size: 13.5px; line-height: 1.4; padding: 0 8px 5px; }
 .seq .lbl .t { display: inline-block; max-width: 460px; padding: 2px 8px; border-radius: 8px; background: var(--panel); }
 .seq .no { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-right: 6px; border-radius: 999px; background: var(--arrow); color: var(--panel); font-size: 11px; font-weight: 700; vertical-align: 1px; }
-.seq .ln { position: relative; border-top: 2px solid var(--arrow); }
+.seq .m { --lc: var(--arrow); }
+.seq .m.k-i, .seq .m.k-f { --lc: var(--l0); }
+.seq .m.k-u { --lc: var(--o-maya); }
+.seq .ln { position: relative; border-top: 2px solid var(--lc); }
+.bd { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--edge); background: var(--panel); color: var(--muted); }
+.bd i { width: 8px; height: 8px; border-radius: 50%; background: var(--bc); flex: none; }
+.bd.k-x { --bc: var(--arrow); color: var(--text); border-color: color-mix(in srgb, var(--arrow) 45%, transparent); }
+.bd.k-f { --bc: var(--l0); border-style: dashed; border-color: var(--arrow); color: var(--text); }
+.bd.k-i { --bc: var(--l0); }
+.bd.k-u { --bc: var(--o-maya); }
+.seq .lbl .bdw { display: block; }
+.bdsum { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.bdsum .bd { margin: 0; font-size: 12px; padding: 4px 10px; }
+.bdsum .bd b { font-weight: 700; }
+.acts .bd { margin-top: 4px; }
+.stagekey { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 4; display: flex; gap: 6px; white-space: nowrap; }
+.stagekey[hidden] { display: none; }
+.stagekey .bd { margin: 0; background: var(--glass-strong); box-shadow: var(--shadow); }
+.act.k-i path { stroke: var(--l0); }
+.act.k-u path { stroke: var(--o-maya); }
 .seq .m.r .ln { border-top-style: dashed; }
 .seq .ln::after { content: ""; position: absolute; top: -7px; border: 6px solid transparent; }
-.seq .m.ltr .ln::after { right: -2px; border-left: 9px solid var(--arrow); border-right-width: 0; }
-.seq .m.rtl .ln::after { left: -2px; border-right: 9px solid var(--arrow); border-left-width: 0; }
+.seq .m.ltr .ln::after { right: -2px; border-left: 9px solid var(--lc); border-right-width: 0; }
+.seq .m.rtl .ln::after { left: -2px; border-right: 9px solid var(--lc); border-left-width: 0; }
 .seq .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 5px; }
 .seq .self { position: relative; z-index: 1; padding: 5px 0; }
 .seq .self .box { margin-left: 25%; margin-right: 4px; padding: 7px 12px; font-size: 13px; line-height: 1.4; background: var(--glass-strong); border: 1px solid var(--edge); border-left: 3px solid var(--arrow); border-radius: 0 12px 12px 0; }
@@ -394,12 +413,15 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
             <div class="seg phase" id="phase" role="group" aria-label="State of each actor"><button type="button" data-p="before">Before</button><button type="button" data-p="after">After</button></div>
             <svg class="lines" id="lines" aria-hidden="true">
               <defs>
-                <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--arrow)"/></marker>
+                <marker id="ah-x" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--arrow)"/></marker>
+                <marker id="ah-i" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--l0)"/></marker>
+                <marker id="ah-u" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--o-maya)"/></marker>
               </defs>
               <g id="zones"></g><g id="tls"></g><g id="acts"></g>
             </svg>
             <div id="nodes"></div>
             <div id="labels"></div>
+            <div class="stagekey" id="stagekey" hidden><span class="bd k-x"><i></i>Between organizations, needs a standard</span><span class="bd k-i"><i></i>Inside one organization</span><span class="bd k-u"><i></i>Maya and an app</span></div>
           </div>
         </div>
         <div class="flow" id="flow" hidden></div>
@@ -411,7 +433,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
       <div class="btns"><button class="btn" id="back">← Back</button><button class="btn pri" id="next">Next →</button></div>
     </div>
   </main>
-  <footer>Company names are illustrative. They make the roles concrete, and do not imply that any of these companies supports these specifications. Example values are illustrative, and field names follow drafts that may still change.</footer>
+  <footer>Pip is fictional. The other company names are illustrative. They make the roles concrete, and do not imply that any of these companies supports these specifications. Example values are illustrative, and field names follow drafts that may still change.</footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -525,7 +547,8 @@ function drawLines(animate) {
     return { i, a, b, short, ...curve(a, b, (j - (total[k] - 1) / 2) * 96 * (a < b ? 1 : -1)) };
   });
   const showActs = layer >= 1;
-  $('acts').innerHTML = showActs ? acts.map(x => `<g class="act${layer >= 2 ? ' dim' : ''}" data-i="${x.i}"><path d="${x.d}" marker-end="url(#ah)"/></g>`).join('') : '';
+  $('acts').innerHTML = showActs ? acts.map(x => { const k = kindOf(x.a, x.b); return `<g class="act k-${k}${layer >= 2 ? ' dim' : ''}" data-i="${x.i}"><path d="${x.d}" marker-end="url(#ah-${k})"/></g>`; }).join('') : '';
+  $('stagekey').hidden = layer !== 1;
   labelsEl.innerHTML = showActs ? acts.map(x => `<div class="alabel${layer >= 2 ? ' small' : ''}${animate ? ' hide' : ''}" data-i="${x.i}" style="left:${x.lx}px;top:${x.ly}px"><span class="no">${x.i + 1}</span><span class="t">${esc(x.short)}</span></div>`).join('') : '';
   if (showActs && animate) {
     $('acts').querySelectorAll('path').forEach((p, i) => {
@@ -558,7 +581,7 @@ function storyHTML() {
   if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
     <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>`;
   if (layer === 1) return `${kick}<h3>What each one does</h3>
-    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}</div></li>`).join('')}</ol>
+    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
     <h4>Each actor, before and after</h4>
     <table class="ba"><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>${sc.actors.map(([id]) => { const [b0, b1] = (STATES[step] || {})[id] || ['', '']; return `<tr><td>${esc(ACTORS[id][0])}</td><td>${esc(b0)}</td><td class="a">${esc(b1)}</td></tr>`; }).join('')}</tbody></table>`;
   const cards = sc.trust.map(([who, what, why, how, by, st], i) => `<div class="tcard" data-t="${i}">
@@ -571,6 +594,34 @@ function storyHTML() {
   const lanes = FLOWS[step].p.map(([k]) => sc.lanes[k]).filter(Boolean);
   const map = [...new Set(lanes)].filter(id => ACTORS[id][4] !== ACTORS[id][0]).map(id => `<span><b>${esc(ACTORS[id][0])}</b> is ${esc(ACTORS[id][4])} in the specifications</span>`).join('');
   return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}<div class="trusts">${cards}</div>`;
+}
+
+// organization boundaries: which exchanges need a standard, and which can stay proprietary
+function orgOf(id, other) {
+  const o = ACTORS[id][2];
+  if (id === 'phone') return PHONE_ORG;
+  return o === 'indep' ? 'indep:' + id : o;
+}
+const orgName = (id, other) => { const o = orgOf(id, other); return o.startsWith('indep:') ? ACTORS[id][0] : ORGS[o][0]; };
+function kindOf(a, b) {
+  const oa = orgOf(a, b), ob = orgOf(b, a);
+  if (oa === ob) return 'i';
+  if (oa === 'maya' || ob === 'maya') return 'u';
+  return 'x';
+}
+function bdTag(k, a, b) {
+  const A = orgName(a, b), B = orgName(b, a);
+  const t = k === 'x' ? `${A} ↔ ${B} · needs a standard`
+    : k === 'i' ? `Inside ${A} · can be proprietary`
+    : k === 'f' ? `Inside ${A} · its format needs a standard, as others check it`
+    : `Maya and ${orgOf(a, b) === 'maya' ? B : A} · their own design`;
+  return `<span class="bd k-${k}"><i></i>${esc(t)}</span>`;
+}
+function boundary(n, no, la, lb) {
+  const sc = SCENES[n], ov = (BOUNDARY[n] || {})[no];
+  let a = sc.lanes[la], b = sc.lanes[lb];
+  if (ov && ov[1]) { a = ov[1]; b = ov[2]; }
+  return { k: ov ? ov[0] : kindOf(a, b), a, b };
 }
 
 // layer 3: the call flow, with real-world names and trust markers on the state boxes
@@ -603,6 +654,7 @@ function seq(n) {
   const trustAt = {};
   sc.trust.forEach(([, what, , , , st], i) => st.forEach(k => (trustAt[k] = trustAt[k] || []).push(i)));
   let no = 0, since = 0, sk = 0;
+  const count = { x: 0, i: 0, f: 0, u: 0 };
   const rows = f.m.map(([a, b, text, ks, r, ex]) => {
     if (a === '=') {
       const range = no > since + 1 ? `after messages ${since + 1}–${no}` : `after message ${no}`;
@@ -613,6 +665,9 @@ function seq(n) {
     if (a === '-') return `<div class="note">${esc(rename(b))}${tags(text)}</div>`;
     if (a === '?') return `<div class="note reason"><b class="wl">Why</b>${esc(rename(b))}${tags(text)}</div>`;
     const i = idx[a], j = idx[b], num = ++no, t = rename(text);
+    const bd = i === j ? null : boundary(n, num, a, b);
+    if (bd) count[bd.k]++;
+    const bdh = bd ? `<span class="bdw">${bdTag(bd.k, bd.a, bd.b)}</span>` : '';
     const lbl = `<span class="no">${num}</span>${esc(t)}${ex ? '<span class="exbadge" aria-hidden="true">{ }</span>' : ''}`;
     const tog = ex ? ` data-ex="${ex}" tabindex="0" role="button" aria-expanded="false" aria-label="Message ${num}, show what is sent"` : '';
     const panel = ex ? exPanel(ex, num, t) : '';
@@ -624,23 +679,33 @@ function seq(n) {
     let a0 = lo, a1 = hi;
     while (a1 - a0 < Math.min(2, N - 1)) { if (a0 > 0 && (lo - a0 <= a1 - hi || a1 === N - 1)) a0--; else a1++; }
     const w = a1 - a0 + 1, pad = k => ((k + 0.5) / w * 100).toFixed(3) + '%';
-    return `<div class="m ${i < j ? 'ltr' : 'rtl'}${r ? ' r' : ''}${ex ? ' has-ex' : ''}" style="grid-column:${a0 + 1} / span ${w}"${tog}>
-      <div class="lbl"><span class="t">${lbl}${tags(ks)}</span></div><div class="ln" style="margin-left:${pad(lo - a0)};margin-right:${pad(a1 - hi)}"></div></div>${panel}`;
+    return `<div class="m ${i < j ? 'ltr' : 'rtl'}${r ? ' r' : ''}${ex ? ' has-ex' : ''} k-${bd.k}" style="grid-column:${a0 + 1} / span ${w}"${tog}>
+      <div class="lbl"><span class="t">${lbl}${tags(ks)}${bdh}</span></div><div class="ln" style="margin-left:${pad(lo - a0)};margin-right:${pad(a1 - hi)}"></div></div>${panel}`;
   }).join('');
   const heads = f.p.map(([k, name]) => {
     const id = sc.lanes[k];
     const nm = id ? ACTORS[id][0] : name, spec = id ? ACTORS[id][4] : '';
     return `<div class="head" style="--ac:${id ? orgVar(id) : 'var(--line)'}">${esc(nm)}${spec && spec !== nm ? `<small>${esc(spec)} in the spec</small>` : ''}</div>`;
   }).join('');
-  return `<div class="seq" style="--n:${N}"><div class="heads">${heads}</div><div class="rows"><div class="lanes">${'<i></i>'.repeat(N)}</div>${rows}</div></div>`;
+  const SUM = {
+    x: ['message crosses organizations, and needs a standard', 'messages cross organizations, and need a standard'],
+    f: ['message stays inside one organization, but carries something others check, so its format needs a standard', 'messages stay inside one organization, but carry something others check, so their format needs a standard'],
+    i: ['message stays inside one organization, and can be proprietary', 'messages stay inside one organization, and can be proprietary'],
+    u: ['message is between Maya and an organization\'s own page or app', 'messages are between Maya and an organization\'s own page or app'],
+  };
+  const sum = Object.keys(SUM).filter(k => count[k]).map(k => `<span class="bd k-${k}"><i></i><b>${count[k]}</b> ${SUM[k][count[k] === 1 ? 0 : 1]}</span>`).join('');
+  return { sum, html: `<div class="seq" style="--n:${N}"><div class="heads">${heads}</div><div class="rows"><div class="lanes">${'<i></i>'.repeat(N)}</div>${rows}</div></div>` };
 }
 function flowHTML() {
-  const ks = CARDS[step - 1][3];
+  const ks = CARDS[step - 1][3], q = seq(step);
   const uses = ks.map(k => `<tr><td>${chip(k)}</td><td>${esc(rename((HOW[step] && HOW[step][k]) || S[k][4]))}</td></tr>`).join('');
   return `<div class="fsec">Call flow</div>
     <div class="fkey"><span><i></i>request</span><span><i class="d"></i>response</span><span><i class="s"></i>check made by one party</span><span><b class="wl">Why</b>why the next messages are needed</span><span><i class="ok"></i>what is established</span><span><b class="exbadge">{ }</b>click to see what is sent</span></div>
-    <p class="exnote">Message bodies use the names in the specifications, such as pip.example for Muse. Example values are illustrative.</p>
-    <div class="flowscroll">${seq(step)}</div>
+    <p class="exnote">Message bodies use the names in the specifications, such as pip.example. Example values are illustrative.</p>
+    <div class="fsec">Where standards are needed</div>
+    <p class="exnote">Each message says whether it stays inside one organization, where any design works, or crosses to another, where both sides must follow the same standard.</p>
+    <div class="bdsum">${q.sum}</div>
+    <div class="flowscroll">${q.html}</div>
     <div class="fsec">What each standard does in this step</div>
     <table class="uses"><tbody>${uses}</tbody></table>`;
 }
