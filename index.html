@@ -644,11 +644,11 @@ function exPanel(id, num, text) {
     const lines = src.split('\n').map(line => {
       const at = line.indexOf(' ⟸ ');
       if (at < 0) return `<span class="cl">${esc(line) || ' '}</span>`;
-      notes.push(line.slice(at + 3).trim());
+      notes.push(rename(line.slice(at + 3).trim()));
       return `<span class="cl hl">${esc(line.slice(0, at).replace(/\s+$/, ''))}<b class="mk">${notes.length}</b></span>`;
     }).join('');
     const list = notes.map((t, k) => `<li><b class="mk">${k + 1}</b><span>${esc(t)}</span></li>`).join('');
-    return `<div class="exb"><div class="ext">${esc(title)}</div><pre class="code">${lines}</pre>${list ? `<ol class="exn">${list}</ol>` : ''}</div>`;
+    return `<div class="exb"><div class="ext">${esc(rename(title))}</div><pre class="code">${lines}</pre>${list ? `<ol class="exn">${list}</ol>` : ''}</div>`;
   }).join('');
   return `<div class="exrow" hidden data-panel="${id}"><button type="button" class="exclose" aria-label="Close example">×</button><div class="exh"><span class="no">${num}</span>${esc(text)}</div>${blocks}</div>`;
 }
