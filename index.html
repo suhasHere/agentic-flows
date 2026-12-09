@@ -181,6 +181,7 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .story h4 { margin: 18px 0 2px; font-size: 13.5px; }
 .story .lead.small { font-size: 12.5px; margin-bottom: 10px; }
 .bas { display: grid; gap: 10px; }
+.deep .bas { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
 .baa { padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--edge); border-left: 3px solid var(--ac); }
 .ban { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
 .bab { font-size: 12.5px; color: var(--muted); }
@@ -589,15 +590,9 @@ function drawLines(animate) {
   }
 }
 
-// story panel for each layer
-function storyHTML() {
-  const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
-  const kick = `<div class="kick" style="--lc:var(${lc})"><i></i>Layer ${layer} · ${lname}</div>`;
-  if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
-    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>`;
-  if (layer === 1) return `${kick}<h3>What each one does</h3>
-    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
-    <h4>Each actor, before and after</h4>
+function baHTML() {
+  const sc = SCENES[step];
+  return `<h4>Each actor, before and after</h4>
     <p class="lead small">What each one now knows or holds, who it came from, why it needs it, and when it is used.</p>
     <div class="bas">${sc.actors.map(([id]) => {
       const [b0, b1, facts = []] = (STATES[step] || {})[id] || ['', ''];
@@ -605,6 +600,16 @@ function storyHTML() {
         <div class="bab"><b>Before</b>${esc(b0)}</div><div class="bab a"><b>After</b>${esc(b1)}</div>
         ${facts.map(([w, f, y, u]) => `<dl class="baf"><dt>${esc(w)}</dt><dd><span>From</span>${esc(f)}</dd><dd><span>Why</span>${esc(y)}</dd><dd><span>Used</span>${esc(u)}</dd></dl>`).join('')}</div>`;
     }).join('')}</div>`;
+}
+// story panel for each layer
+function storyHTML() {
+  const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
+  const kick = `<div class="kick" style="--lc:var(${lc})"><i></i>Layer ${layer} · ${lname}</div>`;
+  if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
+    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>${baHTML()}`;
+  if (layer === 1) return `${kick}<h3>What each one does</h3>
+    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
+    ${baHTML()}`;
   const cards = sc.trust.map(([who, what, why, how, by, st], i) => `<div class="tcard" data-t="${i}">
       <div class="th"><span class="sh">${SHIELD}<span>${i + 1}</span></span><div><div class="tw">${esc(ACTORS[who][0])} must trust</div><div class="tt">${esc(what)}</div></div></div>
       <dl><div><dt>Why it needs this</dt><dd>${esc(why)}</dd></div><div><dt>How it can</dt><dd>${esc(how)}</dd></div></dl>
@@ -612,10 +617,10 @@ function storyHTML() {
       ${layer === 3 ? `<div class="goto">${st.map(k => `<button type="button" data-st="${k}">✓ Established in box ${k}</button>`).join('')}</div>` : ''}
     </div>`).join('');
   const tnote = sc.trustNote ? `<p class="tnote">${esc(sc.trustNote)}</p>` : '';
-  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p>${tnote}<div class="trusts">${cards}</div>`;
+  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p>${tnote}<div class="trusts">${cards}</div>${baHTML()}`;
   const lanes = FLOWS[step].p.map(([k]) => sc.lanes[k]).filter(Boolean);
   const map = [...new Set(lanes)].filter(id => ACTORS[id][4] !== ACTORS[id][0]).map(id => `<span><b>${esc(ACTORS[id][0])}</b> is ${esc(ACTORS[id][4])} in the specifications</span>`).join('');
-  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}${tnote}<div class="trusts">${cards}</div>`;
+  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}${tnote}<div class="trusts">${cards}</div>${baHTML()}`;
 }
 
 // organization boundaries: which exchanges need a standard, and which can stay proprietary
@@ -727,7 +732,7 @@ function flowHTML() {
     <div class="fsec">Where standards are needed</div>
     <p class="exnote">Each message says whether it stays inside one organization, where any design works, or crosses to another, where both sides must follow the same standard.</p>
     <div class="bdsum">${q.sum}</div>
-    ${SCENES[step].internal ? `<p class="inote"><span class="bd k-i"><i></i>Inside Pip</span>${esc(SCENES[step].internal)}</p>` : ''}
+    ${SCENES[step].internal ? `<p class="inote"><span class="bd k-i"><i></i>Inside Muse</span>${esc(SCENES[step].internal)}</p>` : ''}
     <div class="flowscroll">${q.html}</div>
     <div class="fsec">What each standard does in this step</div>
     <table class="uses"><tbody>${uses}</tbody></table>`;
