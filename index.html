@@ -182,8 +182,22 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .story .lead.small { font-size: 12.5px; margin-bottom: 10px; }
 .bas { display: grid; gap: 10px; }
 .deep .bas { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
-.baa { padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--edge); border-left: 3px solid var(--ac); }
-.ban { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.bahd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.bahd h4 { margin: 0 !important; }
+.baall { border: 1px solid var(--edge); background: var(--chip); color: var(--muted); font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+.baall:hover, .baall:focus-visible { color: var(--text); border-color: var(--ok); outline: none; }
+.baa { padding: 0; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--edge); border-left: 3px solid var(--ac); transition: box-shadow .2s; }
+.baa[open] { box-shadow: var(--shadow); padding-bottom: 10px; }
+.baa summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px; align-items: center; border-radius: 12px; }
+.baa summary::-webkit-details-marker { display: none; }
+.baa summary:hover { background: color-mix(in srgb, var(--ac) 6%, transparent); }
+.baa summary:focus-visible { outline: 2px solid var(--cisco); outline-offset: -2px; }
+.baa summary .bab { grid-column: 1 / -1; }
+.baa > dl { margin-left: 12px; margin-right: 12px; }
+.bac { font-size: 11px; font-weight: 600; color: var(--ok-text); background: var(--ok-bg); padding: 1px 8px; border-radius: 999px; }
+.chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+.baa[open] .chev { transform: rotate(225deg) translate(-2px, -2px); }
+.ban { font-size: 13px; font-weight: 700; }
 .bab { font-size: 12.5px; color: var(--muted); }
 .bab b { display: inline-block; min-width: 46px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
 .bab.a { color: var(--text); }
@@ -590,17 +604,33 @@ function drawLines(animate) {
   }
 }
 
+// each actor's before and after, as cards that open to show the details
+const openBA = new Set();
 function baHTML() {
-  const sc = SCENES[step];
-  return `<h4>Each actor, before and after</h4>
-    <p class="lead small">What each one now knows or holds, who it came from, why it needs it, and when it is used.</p>
+  const sc = SCENES[step], all = sc.actors.every(([id]) => openBA.has(step + ':' + id));
+  return `<div class="bahd"><h4>Each actor, before and after</h4><button type="button" class="baall" data-all="${all ? 'close' : 'open'}">${all ? 'Collapse all' : 'Expand all'}</button></div>
+    <p class="lead small">Open a card to see what that actor now knows or holds, who it came from, why it needs it, and when it is used.</p>
     <div class="bas">${sc.actors.map(([id]) => {
       const [b0, b1, facts = []] = (STATES[step] || {})[id] || ['', ''];
-      return `<div class="baa" style="--ac:${orgVar(id)}"><div class="ban">${esc(ACTORS[id][0])}</div>
-        <div class="bab"><b>Before</b>${esc(b0)}</div><div class="bab a"><b>After</b>${esc(b1)}</div>
-        ${facts.map(([w, f, y, u]) => `<dl class="baf"><dt>${esc(w)}</dt><dd><span>From</span>${esc(f)}</dd><dd><span>Why</span>${esc(y)}</dd><dd><span>Used</span>${esc(u)}</dd></dl>`).join('')}</div>`;
+      return `<details class="baa" data-id="${id}" style="--ac:${orgVar(id)}"${openBA.has(step + ':' + id) ? ' open' : ''}>
+        <summary><span class="ban">${esc(ACTORS[id][0])}</span>${facts.length ? `<span class="bac">${facts.length} ${facts.length === 1 ? 'detail' : 'details'}</span>` : ''}<span class="chev" aria-hidden="true"></span>
+          <span class="bab"><b>Before</b>${esc(b0)}</span><span class="bab a"><b>After</b>${esc(b1)}</span></summary>
+        ${facts.map(([w, f, y, u]) => `<dl class="baf"><dt>${esc(w)}</dt><dd><span>From</span>${esc(f)}</dd><dd><span>Why</span>${esc(y)}</dd><dd><span>Used</span>${esc(u)}</dd></dl>`).join('')}</details>`;
     }).join('')}</div>`;
 }
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches || !d.matches('details.baa')) return;
+  const k = step + ':' + d.dataset.id;
+  d.open ? openBA.add(k) : openBA.delete(k);
+  const box = d.closest('.story'), btn = box && box.querySelector('.baall');
+  if (btn) { const all = [...box.querySelectorAll('details.baa')].every(x => x.open); btn.dataset.all = all ? 'close' : 'open'; btn.textContent = all ? 'Collapse all' : 'Expand all'; }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.baall'); if (!b) return;
+  const open = b.dataset.all === 'open';
+  b.closest('.story').querySelectorAll('details.baa').forEach(d => { d.open = open; });
+});
 // story panel for each layer
 function storyHTML() {
   const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
