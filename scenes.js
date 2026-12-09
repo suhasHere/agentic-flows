@@ -48,13 +48,13 @@ const SCENES = {
   1: {
     title: 'Maya signs in to Muse',
     story: 'Maya is moving from Berlin to Lisbon and asks Muse, a personal AI agent, to handle it. First Maya signs in to Muse with a Google account, and allows Muse to spend up to €5,000 on the move.',
-    actors: [['maya', 14, 30], ['phone', 14, 76], ['muse', 50, 30], ['museas', 50, 76], ['google', 86, 58]],
+    actors: [['maya', 16, 30], ['muse', 50, 30], ['google', 84, 30], ['museas', 50, 80], ['phone', 84, 80]],
     actions: [
       ['maya', 'muse', 'Opens Muse', 'Maya opens Muse and chooses to sign in with Google.'],
       ['muse', 'google', 'Who is this?', 'Muse sends Maya to Google. Google tells Muse that this is Maya, with an identifier only Muse sees.'],
       ['maya', 'museas', 'Allows €5,000', 'Maya tells Muse\'s permit server that Muse may spend up to €5,000 on the move.'],
       ['museas', 'muse', 'Permit', 'The permit server gives Muse a permit for the move, up to €5,000, that only Muse can use.'],
-      ['google', 'phone', 'Vouches for a key', 'Once, Google vouches for a key on Maya\'s phone that works only with Maya\'s fingerprint.'],
+      ['google', 'phone', 'One-time setup', 'A one-time setup, used later in step 7. Google vouches that a key on Maya\'s phone belongs to Maya and works only with Maya\'s fingerprint, so anyone can later check that a yes came from Maya and not from Muse.'],
     ],
     trust: [
       ['muse', 'That the person is really Maya', 'Muse will act for Maya and spend Maya\'s money. Acting for the wrong person is the worst failure there is.', 'Google signs a statement naming Maya, addressed to Muse alone, and fresh for this sign-in.', 'google', [1]],
@@ -158,7 +158,7 @@ const SCENES = {
   7: {
     title: 'Approving one transfer',
     story: 'To close the account, PayPal must move €1,520. PayPal will not move money on a general permit. It wants Maya\'s yes for exactly this transfer, and Maya decides €1,500 is right.',
-    actors: [['muse', 14, 24], ['phone', 14, 76], ['maya', 40, 80], ['expedia', 40, 24], ['ppagent', 66, 24], ['pppay', 88, 24], ['ppas', 77, 76]],
+    actors: [['muse', 11, 24], ['phone', 11, 78], ['maya', 39, 82], ['expedia', 39, 24], ['ppagent', 70, 22], ['pppay', 90, 56], ['ppas', 70, 84]],
     actions: [
       ['ppagent', 'pppay', 'Move €1,520', 'PayPal\'s account agent asks to move €1,520. The payment service refuses until this exact transfer is approved, in a signed challenge.'],
       ['ppagent', 'expedia', 'Approve this?', 'The account agent asks Expedia\'s agent for approval, passing the challenge on unchanged.'],
@@ -260,3 +260,97 @@ const RENAME = [
   [/(?<![-\w])[Bb]ank token/g, 'PayPal token'], [/(?<![-\w])The bank\b/g, 'PayPal'], [/(?<![-\w])bank's/g, 'PayPal\'s'],
   [/Expedia's agent's agent/g, 'Expedia\'s agent'],
 ];
+
+// What each actor holds or knows before and after each step
+const STATES = {
+  1: {
+    maya: ['Wants help with the move', 'Signed in, and has allowed up to €5,000'],
+    muse: ['Knows nothing about Maya', 'Knows this is Maya, and holds a permit for up to €5,000'],
+    google: ['Knows Maya\'s account', 'Has vouched for Maya to Muse, and for Maya\'s phone key'],
+    museas: ['No request from Muse, no consent', 'Has recorded Maya\'s consent and issued Muse\'s permit'],
+    phone: ['An ordinary phone', 'Holds a key that Google vouches is Maya\'s'],
+  },
+  2: {
+    maya: ['Signed in to Muse', 'Has allowed search-only access'],
+    muse: ['Has never used this tool', 'Holds a search-only permit for this tool'],
+    airtool: ['Has never seen Muse', 'Has served listings to Muse'],
+    airas: ['Has no account for Muse', 'Knows Muse\'s keys from its web address, and issued a permit'],
+    airup: ['Not involved', 'Has answered the tool, which used its own permit'],
+  },
+  3: {
+    expplat: ['Runs the agent', 'Has badged the agent and its key'],
+    expedia: ['Running, but unknown to others', 'Holds a badge tied to its own key'],
+    rcv: ['Cannot tell who is calling', 'Knows the caller is Expedia\'s agent, but not for whom'],
+  },
+  4: {
+    muse: ['Holds Maya\'s permit, and has not met Expedia', 'In a live conversation with Expedia\'s agent'],
+    relays: ['Carry nothing', 'Carry the conversation, and can reuse none of it'],
+    expedia: ['Has a badge, but no task', 'Has the task, and the permits Muse offered'],
+  },
+  5: {
+    museas: ['Has issued Muse\'s permit', 'Has issued the root permit, and need not be asked again'],
+    muse: ['Holds its permit for €5,000', 'Holds the root, and has delegated housing, up to €1,000'],
+    expedia: ['Has the task, but no housing authority', 'Holds housing, up to €1,000, and has delegated €400'],
+    housing: ['No authority', 'Holds a checked chain: a deposit, up to €400'],
+    scouts: ['No authority', 'Each can search, with a short-lived tool permit'],
+    airas: ['Knows nothing of the chain', 'Has checked the chain, and issued the scouts\' permits'],
+  },
+  6: {
+    muse: ['Holds its permit for €5,000', 'Has made a hand-off that only Expedia can use'],
+    museas: ['Has issued Muse\'s permit', 'Has turned the hand-off into a grant for PayPal'],
+    expedia: ['No authority at PayPal', 'Holds a PayPal permit, tied to its key'],
+    ppas: ['Knows Maya, not Muse or Expedia', 'Has issued a PayPal permit for the closure'],
+    ppagent: ['Expects nothing', 'Has agreed the closing terms with Expedia'],
+    ppsvc: ['Not involved', 'Working on the closure, with an internal token'],
+  },
+  7: {
+    muse: ['Not involved yet', 'Has relayed Maya\'s signed approval'],
+    phone: ['Holds Maya\'s key', 'Has signed Maya\'s approval of €1,500'],
+    maya: ['Unaware of the €1,520 transfer', 'Has approved €1,500, on the phone and in PayPal\'s app'],
+    expedia: ['Holds the closing terms', 'Has proof Maya approved, and the single-use permit'],
+    ppagent: ['Wants to move €1,520', 'Has moved €1,500'],
+    pppay: ['Holds Maya\'s balance', 'Has moved €1,500, and marked the permit used'],
+    ppas: ['Has issued the closure permit', 'Has issued a single-use permit for €1,500'],
+  },
+  8: {
+    housing: ['Knows Maya\'s details', 'Has shared only the budget and dates'],
+    scouts: ['Hold search permits', 'Have searched, unlinked to Maya'],
+    attester: ['Has issued nothing', 'Has issued tokens, without knowing where they go'],
+    ohttp: ['Carries nothing', 'Saw addresses, but no searches'],
+    airtool: ['Has seen no searches', 'Has served authorized searches from unknown askers'],
+  },
+  9: {
+    maya: ['The search is running', 'Knows the search stopped, and that a refund is due'],
+    google: ['Maya is signed in', 'Would tell Muse if Maya signed out'],
+    muse: ['The housing permit is active', 'Has stopped the search, and withdrawn the permit'],
+    expedia: ['Running the housing search', 'Has stopped, and passed the stop on'],
+    housing: ['Searching, with a deposit paid', 'Has stopped, and asked for the refund'],
+    scouts: ['Searching', 'Stopped. Their permits no longer work.'],
+    airas: ['Honours the scouts\' chain', 'Refuses the chain'],
+  },
+  10: {
+    muse: ['The account is closed', 'Has recorded Maya\'s opt-out'],
+    ppco: ['Wants to keep Maya as a customer', 'Has received the opt-out, and stops its offers'],
+    ppas: ['Knows Maya\'s account', 'Has issued Muse a PayPal permit'],
+  },
+  11: {
+    all: ['Each keeps its own records', 'Each holds receipts from the log'],
+    log: ['Holds nothing for this task', 'Holds every signed record, watched by witnesses'],
+    reg: ['Has questions', 'Can check every answer itself'],
+  },
+};
+
+// How the world looks when each step starts, and when it ends
+const BOOKENDS = {
+  1: ['Maya wants help with the move. Muse knows nothing about Maya, and can do nothing for Maya.', 'Muse knows it is Maya, and holds a permit to spend up to €5,000 that only Muse can use. Maya\'s phone can sign approvals that only Maya can make.'],
+  2: ['Muse has never used Airbnb\'s search tool, and has no account there.', 'Muse holds a permit that works only for searching, only at this tool, and has listings it treats as information.'],
+  3: ['Expedia\'s agent is running, but nobody can tell it apart from an impostor.', 'Expedia\'s agent holds a badge tied to its own key, so any service can check which software is calling.'],
+  4: ['Muse holds Maya\'s permit, but has never spoken to Expedia\'s agent.', 'Muse and Expedia\'s agent are in a live conversation for the move, each sure of the other end.'],
+  5: ['Expedia\'s agent has the task, but no agent below it has any authority.', 'A chain of shrinking permits runs from Muse to eight scouts, each able to search and nothing more.'],
+  6: ['PayPal knows Maya, but has never dealt with Muse or Expedia.', 'Expedia\'s agent holds a PayPal permit for the closure, and both sides have agreed the terms.'],
+  7: ['PayPal wants to move €1,520, and nobody has approved it.', 'Maya approved €1,500, PayPal moved exactly that, and the account is closed.'],
+  8: ['The scouts need to search, and the housing agent knows who Maya is.', 'The scouts have searched, and no one in the search learned that it was for Maya.'],
+  9: ['The housing search is running, with eight scouts holding live permits.', 'Every agent has stopped, the housing permit no longer works, and Maya knows a refund is due.'],
+  10: ['The account is closed, and PayPal would like Maya back.', 'Maya\'s opt-out is on record, and further offers are refused.'],
+  11: ['Every party keeps its own records, and could change them.', 'The regulator can check who approved what, from records no single party could alter.'],
+};

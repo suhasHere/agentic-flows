@@ -159,6 +159,26 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .stagetag { position: absolute; left: 16px; top: 14px; z-index: 4; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--edge); font-size: 12px; font-weight: 600; color: var(--muted); box-shadow: var(--shadow); }
 .stagehint[hidden] { display: none !important; }
 .stagehint { display: none; position: sticky; left: 0; padding: 8px 16px 0; font-size: 12px; color: var(--muted); }
+.bookends { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; margin-top: 12px; }
+.bookends > div { padding: 9px 13px; border-radius: 12px; font-size: 13px; line-height: 1.45; border: 1px solid var(--edge); }
+.bookends .b0 { background: var(--chip); }
+.bookends .b1 { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+.bookends b { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
+.bookends .b1 b { color: var(--ok-text); }
+.bookends .ar { align-self: center; border: 0; padding: 0; color: var(--muted); font-size: 18px; }
+.phase { position: absolute; right: 16px; top: 12px; z-index: 4; box-shadow: var(--shadow); background: var(--glass-strong); }
+.phase button { font-size: 12px; padding: 4px 12px; }
+.phase button[aria-pressed="true"][data-p="after"] { background: var(--ok); color: #fff; }
+.actor .stt { margin-top: 7px; padding: 4px 7px; border-radius: 8px; font-size: 11px; line-height: 1.3; text-align: left; background: var(--chip); border: 1px solid var(--edge); border-left: 3px solid var(--l0); transition: background .4s, border-color .4s; }
+.actor .stt.flip { animation: glow 1.2s ease; }
+@keyframes glow { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+.actor.after .stt { background: var(--ok-bg); border-left-color: var(--ok); }
+.ba { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+.ba th { text-align: left; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 4px 6px; }
+.ba td { padding: 7px 6px; border-top: 1px solid var(--edge); vertical-align: top; }
+.ba td:first-child { font-weight: 600; width: 28%; }
+.ba td.a { color: var(--ok-text); }
+.story h4 { margin: 18px 0 2px; font-size: 13.5px; }
 .stagetag i { width: 20px; height: 20px; border-radius: 6px; background: var(--lc); color: #fff; display: grid; place-items: center; font: 700 11px/1 Inter, sans-serif; font-style: normal; }
 
 /* story panel */
@@ -325,6 +345,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
   .hctl { align-items: flex-start; }
   h1 { font-size: 22px; }
   .howto { grid-template-columns: 1fr; }
+  .bookends { grid-template-columns: 1fr; } .bookends .ar { justify-self: center; transform: rotate(90deg); }
   .vhead { padding: 16px; }
   .vfoot { padding: 12px 16px; flex-wrap: wrap; }
   .vfoot .crumb { display: none; }
@@ -358,7 +379,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
   <nav class="steps" id="steps" aria-label="Steps"></nav>
 
   <main class="glass viewer" id="viewer">
-    <div class="vhead"><div class="num" id="v-num">1</div><h2 id="v-title"></h2><p id="v-q"></p></div>
+    <div class="vhead"><div class="num" id="v-num">1</div><h2 id="v-title"></h2><p id="v-q"></p><div class="bookends" id="v-be"></div></div>
     <div class="vbody" id="vbody">
       <aside class="stack" aria-label="Layers">
         <div class="cap">Layers</div>
@@ -370,6 +391,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
         <div class="stagewrap" id="stagewrap">
           <div class="stage" id="stage" role="img">
             <div class="stagetag" id="stagetag"></div>
+            <div class="seg phase" id="phase" role="group" aria-label="State of each actor"><button type="button" data-p="before">Before</button><button type="button" data-p="after">After</button></div>
             <svg class="lines" id="lines" aria-hidden="true">
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--arrow)"/></marker>
@@ -445,7 +467,7 @@ function placeActors(sc) {
       el = document.createElement('div');
       el.className = 'actor enter'; el.dataset.id = id;
       el.style.setProperty('--ac', orgVar(id));
-      el.innerHTML = `<div class="badges"></div><div class="ic">${icon(ic)}</div><div class="nm">${esc(name)}</div><div class="rl">${esc(role)}</div>`;
+      el.innerHTML = `<div class="badges"></div><div class="ic">${icon(ic)}</div><div class="nm">${esc(name)}</div><div class="rl">${esc(role)}</div><div class="stt"></div>`;
       el.style.left = x + '%'; el.style.top = y + '%';
       nodesEl.appendChild(el); nodes[id] = el;
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter')));
@@ -472,12 +494,19 @@ function curve(a, b, bend) {
   const [x0, y0] = edge(A, cx, cy), [x2, y2] = edge(B, cx, cy);
   return { d: `M${x0.toFixed(1)} ${y0.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`, lx: .25 * x0 + .5 * cx + .25 * x2, ly: .25 * y0 + .5 * cy + .25 * y2 };
 }
-const BENDS = [0, 52, -52, 92, -92];
 
 function drawZones(sc) {
   const s = stage.getBoundingClientRect(), by = {};
-  for (const [id] of sc.actors) { const o = ACTORS[id][2]; if (o === 'indep') continue; (by[o] = by[o] || []).push(nodes[id].getBoundingClientRect()); }
-  $('zones').innerHTML = Object.entries(by).map(([o, rs]) => {
+  // one zone per organization, split where its actors sit far apart on the stage
+  for (const [id, x, y] of sc.actors) {
+    const o = ACTORS[id][2]; if (o === 'indep') continue;
+    const groups = by[o] = by[o] || [];
+    const near = groups.filter(g => g.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 58));
+    const merged = [[x, y, nodes[id].getBoundingClientRect()], ...near.flat()];
+    by[o] = [...groups.filter(g => !near.includes(g)), merged];
+  }
+  const zs = Object.entries(by).flatMap(([o, gs]) => gs.map(g => [o, g.map(m => m[2])]));
+  $('zones').innerHTML = zs.map(([o, rs]) => {
     const x = Math.min(...rs.map(r => r.left)) - s.left - 14, y = Math.min(...rs.map(r => r.top)) - s.top - 26;
     const w = Math.max(...rs.map(r => r.right)) - s.left + 14 - x, h = Math.max(...rs.map(r => r.bottom)) - s.top + 14 - y;
     return `<g class="zone" style="--zc:var(${ORGS[o][1]})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20"/><text x="${x + 14}" y="${y + 17}">${esc(ORGS[o][0])}</text></g>`;
@@ -488,10 +517,12 @@ function drawLines(animate) {
   const sc = SCENES[step];
   drawZones(sc);
   // actions
-  const pairs = {};
+  // arrows between the same two actors fan out symmetrically
+  const key = (a, b) => [a, b].sort().join('|'), total = {}, pairs = {};
+  sc.actions.forEach(([a, b]) => { total[key(a, b)] = (total[key(a, b)] || 0) + 1; });
   const acts = sc.actions.map(([a, b, short], i) => {
-    const k = [a, b].sort().join('|'), j = pairs[k] = (pairs[k] ?? -1) + 1;
-    return { i, a, b, short, ...curve(a, b, BENDS[j % BENDS.length] * (a < b ? 1 : -1)) };
+    const k = key(a, b), j = pairs[k] = (pairs[k] ?? -1) + 1;
+    return { i, a, b, short, ...curve(a, b, (j - (total[k] - 1) / 2) * 96 * (a < b ? 1 : -1)) };
   });
   const showActs = layer >= 1;
   $('acts').innerHTML = showActs ? acts.map(x => `<g class="act${layer >= 2 ? ' dim' : ''}" data-i="${x.i}"><path d="${x.d}" marker-end="url(#ah)"/></g>`).join('') : '';
@@ -527,7 +558,9 @@ function storyHTML() {
   if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
     <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>`;
   if (layer === 1) return `${kick}<h3>What each one does</h3>
-    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}</div></li>`).join('')}</ol>`;
+    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}</div></li>`).join('')}</ol>
+    <h4>Each actor, before and after</h4>
+    <table class="ba"><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>${sc.actors.map(([id]) => { const [b0, b1] = (STATES[step] || {})[id] || ['', '']; return `<tr><td>${esc(ACTORS[id][0])}</td><td>${esc(b0)}</td><td class="a">${esc(b1)}</td></tr>`; }).join('')}</tbody></table>`;
   const cards = sc.trust.map(([who, what, why, how, by, st], i) => `<div class="tcard" data-t="${i}">
       <div class="th"><span class="sh">${SHIELD}<span>${i + 1}</span></span><div><div class="tw">${esc(ACTORS[who][0])} must trust</div><div class="tt">${esc(what)}</div></div></div>
       <dl><div><dt>Why it needs this</dt><dd>${esc(why)}</dd></div><div><dt>How it can</dt><dd>${esc(how)}</dd></div></dl>
@@ -612,6 +645,22 @@ function flowHTML() {
     <table class="uses"><tbody>${uses}</tbody></table>`;
 }
 
+// before and after: what each actor holds or knows
+let phase = 'before', phaseT;
+function setPhase(p, flip) {
+  phase = p;
+  document.querySelectorAll('#phase button').forEach(x => x.setAttribute('aria-pressed', x.dataset.p === p));
+  const st = STATES[step] || {};
+  for (const [id, el] of Object.entries(nodes)) {
+    const t = st[id] ? st[id][p === 'before' ? 0 : 1] : '', box = el.querySelector('.stt');
+    box.textContent = t; box.hidden = !t;
+    el.classList.toggle('after', p === 'after');
+    if (flip) { box.classList.remove('flip'); void box.offsetWidth; box.classList.add('flip'); }
+  }
+  if (layer < 3 && stepDrawn === step) { clearTimeout(lineT); lineT = setTimeout(() => drawLines(false), 450); }
+}
+$('phase').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { clearTimeout(phaseT); setPhase(b.dataset.p, true); } });
+
 // rendering a step and layer
 let stepDrawn = 0, lineT;
 function render(animate) {
@@ -619,6 +668,8 @@ function render(animate) {
   $('v-num').textContent = step;
   $('v-title').textContent = sc.title;
   $('v-q').textContent = CARDS[step - 1][2];
+  const [b0, b1] = BOOKENDS[step];
+  $('v-be').innerHTML = `<div class="b0"><b>Step ${step} starts with</b>${esc(b0)}</div><div class="ar" aria-hidden="true">→</div><div class="b1"><b>It ends with</b>${esc(b1)}</div>`;
   document.querySelectorAll('#steps [data-step]').forEach(b => {
     b.toggleAttribute('aria-current', +b.dataset.step === step);
     if (+b.dataset.step === step) b.setAttribute('aria-current', 'step');
@@ -641,8 +692,11 @@ function render(animate) {
   else {
     const moved = stepDrawn !== step;
     if (moved) { placeActors(sc); $('acts').innerHTML = ''; $('tls').innerHTML = ''; labelsEl.innerHTML = ''; $('zones').innerHTML = ''; stepDrawn = step; }
-    clearTimeout(lineT);
+    clearTimeout(lineT); clearTimeout(phaseT);
+    const want = layer === 0 ? 'before' : 'after';
+    if (moved || want === 'before') setPhase('before', false);
     lineT = setTimeout(() => drawLines(animate), moved ? 720 : 0);
+    if (want === 'after' && (moved || phase !== 'after')) phaseT = setTimeout(() => setPhase('after', true), (moved ? 760 : 40) + (animate && layer === 1 ? 300 + sc.actions.length * 260 : 0));
   }
   // footer
   const nx = layer < 3 ? `Next: layer ${layer + 1}, ${LAYERS[layer + 1][0].toLowerCase()}` : step < 11 ? `Next step: ${SCENES[step + 1].title}` : 'Start again';
