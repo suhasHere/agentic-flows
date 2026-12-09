@@ -11,4 +11,4 @@ Live at https://suhashere.github.io/agentic-flows/
 
 `data.js` holds the standards, call flows and message examples, copied from the [Agentic Standards Map](https://suhashere.github.io/agentic-standards/). `scenes.js` holds the real-world view of each step.
 
-Pip is fictional. The other company names are illustrative. They make the roles concrete, and do not imply that any of these companies supports these specifications.
+Company names are illustrative. Muse is Meta's agent, shown as it could work with these specifications, not as it works today. They make the roles concrete, and do not imply that any of these companies supports these specifications.

@@ -436,7 +436,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
       <div class="btns"><button class="btn" id="back">← Back</button><button class="btn pri" id="next">Next →</button></div>
     </div>
   </main>
-  <footer>Pip is fictional. The other company names are illustrative. They make the roles concrete, and do not imply that any of these companies supports these specifications. Example values are illustrative, and field names follow drafts that may still change.</footer>
+  <footer>Company names are illustrative. Muse is Meta's personal agent, shown here as it could work with these specifications, not as it works today. No company named here is implied to support them. Example values are illustrative, and field names follow drafts that may still change.</footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -705,7 +705,7 @@ function flowHTML() {
   const uses = ks.map(k => `<tr><td>${chip(k)}</td><td>${esc(rename((HOW[step] && HOW[step][k]) || S[k][4]))}</td></tr>`).join('');
   return `<div class="fsec">Call flow</div>
     <div class="fkey"><span><i></i>request</span><span><i class="d"></i>response</span><span><i class="s"></i>check made by one party</span><span><b class="wl">Why</b>why the next messages are needed</span><span><i class="ok"></i>what is established</span><span><b class="exbadge">{ }</b>click to see what is sent</span></div>
-    <p class="exnote">Message bodies use the names in the specifications, such as pip.example. Example values are illustrative.</p>
+    <p class="exnote">Message bodies use the names in the specifications, such as pip.example for Muse. Example values are illustrative.</p>
     <div class="fsec">Where standards are needed</div>
     <p class="exnote">Each message says whether it stays inside one organization, where any design works, or crosses to another, where both sides must follow the same standard.</p>
     <div class="bdsum">${q.sum}</div>
