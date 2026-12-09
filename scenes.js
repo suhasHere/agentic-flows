@@ -19,7 +19,7 @@ const ACTORS = {
   phone: ['Maya\'s phone', 'Holds a key only Maya\'s fingerprint unlocks', 'maya', 'phone', 'Maya\'s phone'],
   google: ['Google', 'Where Maya signs in', 'google', 'id', 'Maya\'s OP'],
   pip: ['Pip', 'Maya\'s personal AI agent', 'pip', 'agent', 'Pip'],
-  pipas: ['Pip\'s permit server', 'Issues permits for Pip', 'pip', 'server', 'AS-P'],
+  pipas: ['Pip\'s server', 'Pip\'s own backend. Signs what others check.', 'pip', 'server', 'AS-P'],
   attester: ['Pip\'s token issuer', 'Hands out anonymous tokens', 'pip', 'server', 'Delegation Attester'],
   expedia: ['Expedia\'s trip agent', 'Plans the move for Pip', 'expedia', 'agent', 'Atlas'],
   expplat: ['Expedia\'s platform', 'Runs Expedia\'s agents', 'expedia', 'server', 'Atlas\'s platform'],
@@ -48,20 +48,19 @@ const SCENES = {
   1: {
     title: 'Maya signs in to Pip',
     story: 'Maya is moving from Berlin to Lisbon and asks Pip, a personal AI agent, to handle it. First Maya signs in to Pip with a Google account, and allows Pip to spend up to €5,000 on the move.',
-    actors: [['maya', 16, 30], ['pip', 50, 30], ['google', 84, 30], ['pipas', 50, 80], ['phone', 84, 80]],
+    actors: [['maya', 16, 52], ['pip', 50, 52], ['google', 84, 26], ['phone', 84, 80]],
     actions: [
       ['maya', 'pip', 'Opens Pip', 'Maya opens Pip and chooses to sign in with Google.'],
       ['pip', 'google', 'Who is this?', 'Pip sends Maya to Google. Google tells Pip that this is Maya, with an identifier only Pip sees.'],
-      ['maya', 'pipas', 'Allows €5,000', 'Maya tells Pip\'s permit server that Pip may spend up to €5,000 on the move.'],
-      ['pipas', 'pip', 'Permit', 'The permit server gives Pip a permit for the move, up to €5,000, that only Pip can use.'],
+      ['maya', 'pip', 'Allows €5,000', 'In Pip\'s own app, Maya allows Pip to spend up to €5,000 on the move. How Pip records this is up to Pip.'],
       ['google', 'phone', 'One-time setup', 'A one-time setup, used later in step 7. Google vouches that a key on Maya\'s phone belongs to Maya and works only with Maya\'s fingerprint, so anyone can later check that a yes came from Maya and not from Pip.'],
     ],
+    trustNote: 'Maya allowing Pip €5,000 happens inside Pip, so nobody else has to trust it yet. It becomes a question of trust in step 5, when Pip hands authority to another company.',
     trust: [
       ['pip', 'That the person is really Maya', 'Pip will act for Maya and spend Maya\'s money. Acting for the wrong person is the worst failure there is.', 'Google signs a statement naming Maya, addressed to Pip alone, and fresh for this sign-in.', 'google', [1]],
-      ['pipas', 'That the request comes from Pip, and that Maya agreed', 'It is about to hand out spending power. A request from another app, or one Maya never approved, would let someone else spend Maya\'s money.', 'Pip signs the request with its own key, and Maya approves on the permit server\'s own page, not inside Pip.', 'maya', [2]],
-      ['pipas', 'That only Pip can use the permit', 'Permits get copied, logged and leaked. A permit anyone could use would be as dangerous as cash.', 'The permit is tied to a key that never leaves Pip. Each use needs a fresh signature from that key.', 'pip', [3]],
       ['phone', 'That a later yes comes from Maya, not Pip', 'Pip relays every question to Maya. If Pip could answer for Maya, a misled or compromised Pip could approve anything.', 'Google vouches that a key on Maya\'s phone belongs to Maya and works only after Maya\'s fingerprint.', 'google', [4]],
     ],
+    internal: 'Messages 12 to 24 are one way Pip could record Maya\'s consent inside its own system, using standards. Everything there stays inside Pip, so Pip can do it any way it likes. Meta\'s Muse, for example, uses its own permissions layer.',
     lanes: { maya: 'maya', phone: 'phone', pip: 'pip', op: 'google', asp: 'pipas' },
   },
   2: {
@@ -120,10 +119,10 @@ const SCENES = {
   },
   5: {
     title: 'Authority is handed down the housing branch',
-    story: 'Expedia\'s agent hands the flat hunt to its housing agent, which sends eight scouts to search. Each gets a smaller slice of Maya\'s €5,000, and nobody has to ask Pip\'s permit server again.',
+    story: 'Expedia\'s agent hands the flat hunt to its housing agent, which sends eight scouts to search. Each gets a smaller slice of Maya\'s €5,000, and nobody has to ask Pip\'s server again.',
     actors: [['pipas', 12, 24], ['pip', 12, 74], ['expedia', 38, 50], ['housing', 62, 50], ['scouts', 86, 22], ['airas', 86, 84]],
     actions: [
-      ['pipas', 'pip', 'Root permit', 'Pip\'s permit server gives Pip a root permit for the move, up to €5,000, naming Maya only by a code name.'],
+      ['pipas', 'pip', 'Root permit', 'Pip\'s server gives Pip a root permit for the move, up to €5,000, naming Maya only by a code name.'],
       ['pip', 'expedia', 'Housing, €1,000', 'Pip signs a narrower permit for Expedia\'s agent: housing, up to €1,000.'],
       ['expedia', 'housing', 'Deposit, €400', 'Expedia\'s agent signs a narrower one for its housing agent: a deposit, up to €400.'],
       ['housing', 'scouts', 'Search only', 'The housing agent gives each scout a permit to search, and nothing else.'],
@@ -131,7 +130,7 @@ const SCENES = {
     ],
     trust: [
       ['expedia', 'That the housing permit really comes from Pip', 'Expedia is about to act on Maya\'s money on Pip\'s word.', 'Pip\'s signature checks against the key named in Pip\'s own root permit.', 'pip', [2]],
-      ['housing', 'That each slice is smaller than the one before', 'Any agent could try to give itself, or a helper, more than it was given. Unchecked, €400 could become €5,000.', 'Each link names its parent and is signed by the agent that delegated it. The housing agent checks every link back to Pip\'s permit server.', 'pipas', [3]],
+      ['housing', 'That each slice is smaller than the one before', 'Any agent could try to give itself, or a helper, more than it was given. Unchecked, €400 could become €5,000.', 'Each link names its parent and is signed by the agent that delegated it. The housing agent checks every link back to Pip\'s server.', 'pipas', [3]],
       ['airas', 'That the scout really holds its link, and it is still valid', 'Chains can be copied. A copied chain must not let an outsider search, and a withdrawn one must not work at all.', 'The scout proves it holds the key its own link names, and the server checks that no link has been withdrawn.', 'pipas', [4]],
     ],
     lanes: { asp: 'pipas', pip: 'pip', atlas: 'expedia', ha: 'housing', sc: 'scouts', las: 'airas' },
@@ -141,7 +140,7 @@ const SCENES = {
     story: 'Maya\'s old account at PayPal must be closed and the balance moved. PayPal runs its own permit server and accepts no outside permit at its door, so Pip\'s authority has to become a PayPal permit.',
     actors: [['pip', 12, 26], ['pipas', 12, 76], ['expedia', 38, 50], ['ppagent', 66, 24], ['ppsvc', 88, 24], ['ppas', 66, 78]],
     actions: [
-      ['pip', 'pipas', 'Hand-off for Expedia', 'Pip asks its permit server for a hand-off: close the account, up to €2,000, usable only by Expedia\'s agent.'],
+      ['pip', 'pipas', 'Hand-off for Expedia', 'Pip asks its own server for a hand-off: close the account, up to €2,000, usable only by Expedia\'s agent.'],
       ['expedia', 'pipas', 'Swap for a grant', 'Expedia\'s agent swaps the hand-off for a grant addressed to PayPal\'s permit server.'],
       ['expedia', 'ppas', 'Grant', 'PayPal\'s permit server checks the grant under its own rules, and issues a PayPal permit tied to Expedia\'s agent.'],
       ['expedia', 'ppagent', 'Close the account', 'Expedia\'s agent opens a conversation with PayPal\'s account agent, says whose side it is on, and agrees the terms.'],
@@ -149,7 +148,7 @@ const SCENES = {
     ],
     trust: [
       ['pipas', 'That only Expedia\'s agent can use the hand-off', 'A hand-off grabbed by another agent must be worthless.', 'The hand-off names Expedia\'s agent, which must prove its own identity to use it.', 'expedia', [2]],
-      ['ppas', 'Pip\'s permit server, to vouch for Maya', 'PayPal has never dealt with Pip or Expedia. Its only relationship is with Maya, through an agreement with Pip\'s permit server.', 'The grant is signed by Pip\'s permit server under a key PayPal trusts by agreement, and maps to PayPal\'s own record of Maya.', 'pipas', [3]],
+      ['ppas', 'Pip\'s server, to vouch for Maya', 'PayPal has never dealt with Pip or Expedia. Its only relationship is with Maya, through an agreement with Pip\'s server.', 'The grant is signed by Pip\'s server under a key PayPal trusts by agreement, and maps to PayPal\'s own record of Maya.', 'pipas', [3]],
       ['ppagent', 'Whose side each agent is on', 'Closing an account is adversarial. Each side must know it is dealing with an agent, and whom it represents, before agreeing anything.', 'Each side declares it in signed messages, and both principals confirm the same terms.', null, [4, 5]],
       ['ppsvc', 'That internal calls belong to this request', 'An outside permit passed deep inside PayPal would spread to places it does not belong.', 'A short-lived internal token carries only what each call needs.', 'ppagent', [5]],
     ],
@@ -252,7 +251,7 @@ const RENAME = [
   [/Listings MCP server/g, 'Airbnb\'s search tool'], [/[Ll]istings server/g, 'Airbnb\'s search tool'],
   [/the listings tool/g, 'Airbnb\'s search tool'], [/Listings AS/g, 'Airbnb\'s permit server'],
   [/[Uu]pstream API/g, 'Airbnb\'s data service'],
-  [/AS-P's/g, 'Pip\'s permit server\'s'], [/AS-P/g, 'Pip\'s permit server'],
+  [/AS-P's/g, 'Pip\'s server\'s'], [/AS-P/g, 'Pip\'s server'],
   [/AS-B/g, 'PayPal\'s permit server'], [/Delegation Attester/g, 'Pip\'s token issuer'],
   [/\bAtlas's/g, 'Expedia\'s'], [/\bAtlas\b/g, 'Expedia\'s agent'], [/^Ledger's/g, 'The account agent\'s'], [/\bLedger's/g, 'the account agent\'s'], [/\bLedger\b/g, 'PayPal\'s agent'],
   [/[Tt]he payment API's/g, 'PayPal payments\''], [/[Tt]he payment API/g, 'PayPal payments'], [/[Pp]ayment API/g, 'PayPal payments'], [/[Bb]ank services/g, 'PayPal\'s services'],
@@ -265,9 +264,8 @@ const RENAME = [
 const STATES = {
   1: {
     maya: ['Wants help with the move', 'Signed in, and has allowed up to €5,000'],
-    pip: ['Knows nothing about Maya', 'Knows this is Maya, and holds a permit for up to €5,000'],
+    pip: ['Knows nothing about Maya', 'Knows this is Maya, and has recorded Maya\'s €5,000 limit in its own system'],
     google: ['Knows Maya\'s account', 'Has vouched for Maya to Pip, and for Maya\'s phone key'],
-    pipas: ['No request from Pip, no consent', 'Has recorded Maya\'s consent and issued Pip\'s permit'],
     phone: ['An ordinary phone', 'Holds a key that Google vouches is Maya\'s'],
   },
   2: {
@@ -342,7 +340,7 @@ const STATES = {
 
 // How the world looks when each step starts, and when it ends
 const BOOKENDS = {
-  1: ['Maya wants help with the move. Pip knows nothing about Maya, and can do nothing for Maya.', 'Pip knows it is Maya, and holds a permit to spend up to €5,000 that only Pip can use. Maya\'s phone can sign approvals that only Maya can make.'],
+  1: ['Maya wants help with the move. Pip knows nothing about Maya, and can do nothing for Maya.', 'Pip knows it is Maya, and has recorded in its own system that Maya allows up to €5,000. Maya\'s phone can sign approvals that only Maya can make.'],
   2: ['Pip has never used Airbnb\'s search tool, and has no account there.', 'Pip holds a permit that works only for searching, only at this tool, and has listings it treats as information.'],
   3: ['Expedia\'s agent is running, but nobody can tell it apart from an impostor.', 'Expedia\'s agent holds a badge tied to its own key, so any service can check which software is calling.'],
   4: ['Pip holds Maya\'s permit, but has never spoken to Expedia\'s agent.', 'Pip and Expedia\'s agent are in a live conversation for the move, each sure of the other end.'],

@@ -219,6 +219,9 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .tcard .goto { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .tcard .goto button { border: 1px solid var(--edge); background: var(--ok-bg); color: var(--ok-text); font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
 .tcard .goto button:hover, .tcard .goto button:focus-visible { border-color: var(--ok); outline: none; }
+.tnote, .inote { margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; background: var(--chip); border: 1px solid var(--edge); font-size: 12.5px; }
+.inote { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.inote .bd { margin: 0; }
 .castmap { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .castmap span { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--chip); border: 1px solid var(--edge); color: var(--muted); }
 .castmap b { color: var(--text); font-weight: 600; }
@@ -389,7 +392,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
   </header>
 
   <section class="glass howto" aria-label="How to read this">
-    <div><i style="background:var(--l0)">0</i><b>The scene</b>Who is involved, as real-world companies</div>
+    <div><i style="background:var(--l0)">0</i><b>The scene</b>Who is involved, and which company each belongs to</div>
     <div><i style="background:var(--l1)">1</i><b>What happens</b>What each one does, in plain words</div>
     <div><i style="background:var(--l2)">2</i><b>Who trusts what, and why</b>What each party must believe before acting</div>
     <div><i style="background:var(--l3)">3</i><b>How trust is established</b>The call flow, the standards, and the messages</div>
@@ -590,10 +593,11 @@ function storyHTML() {
       ${by && by !== who ? `<div class="by">Vouched for by <b>${esc(ACTORS[by][0])}</b></div>` : ''}
       ${layer === 3 ? `<div class="goto">${st.map(k => `<button type="button" data-st="${k}">✓ Established in box ${k}</button>`).join('')}</div>` : ''}
     </div>`).join('');
-  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p><div class="trusts">${cards}</div>`;
+  const tnote = sc.trustNote ? `<p class="tnote">${esc(sc.trustNote)}</p>` : '';
+  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p>${tnote}<div class="trusts">${cards}</div>`;
   const lanes = FLOWS[step].p.map(([k]) => sc.lanes[k]).filter(Boolean);
   const map = [...new Set(lanes)].filter(id => ACTORS[id][4] !== ACTORS[id][0]).map(id => `<span><b>${esc(ACTORS[id][0])}</b> is ${esc(ACTORS[id][4])} in the specifications</span>`).join('');
-  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}<div class="trusts">${cards}</div>`;
+  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}${tnote}<div class="trusts">${cards}</div>`;
 }
 
 // organization boundaries: which exchanges need a standard, and which can stay proprietary
@@ -705,6 +709,7 @@ function flowHTML() {
     <div class="fsec">Where standards are needed</div>
     <p class="exnote">Each message says whether it stays inside one organization, where any design works, or crosses to another, where both sides must follow the same standard.</p>
     <div class="bdsum">${q.sum}</div>
+    ${SCENES[step].internal ? `<p class="inote"><span class="bd k-i"><i></i>Inside Pip</span>${esc(SCENES[step].internal)}</p>` : ''}
     <div class="flowscroll">${q.html}</div>
     <div class="fsec">What each standard does in this step</div>
     <table class="uses"><tbody>${uses}</tbody></table>`;
