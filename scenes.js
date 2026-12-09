@@ -260,82 +260,781 @@ const RENAME = [
   [/Expedia's agent's agent/g, 'Expedia\'s agent'],
 ];
 
-// What each actor holds or knows before and after each step
+// What each actor holds or knows before and after each step: [before, after, details],
+// where each detail is [what it now knows or holds, from whom, why it needs it, when it is used]
 const STATES = {
-  1: {
-    maya: ['Wants help with the move', 'Signed in, and has allowed up to €5,000'],
-    pip: ['Knows nothing about Maya', 'Knows this is Maya, and has recorded Maya\'s €5,000 limit in its own system'],
-    google: ['Knows Maya\'s account', 'Has vouched for Maya to Muse, and for Maya\'s phone key'],
-    phone: ['An ordinary phone', 'Holds a key that Google vouches is Maya\'s'],
-  },
-  2: {
-    maya: ['Signed in to Muse', 'Has allowed search-only access'],
-    pip: ['Has never used this tool', 'Holds a search-only permit for this tool'],
-    airtool: ['Has never seen Muse', 'Has served listings to Muse'],
-    airas: ['Has no account for Muse', 'Knows Muse\'s keys from its web address, and issued a permit'],
-    airup: ['Not involved', 'Has answered the tool, which used its own permit'],
-  },
-  3: {
-    expplat: ['Runs the agent', 'Has badged the agent and its key'],
-    expedia: ['Running, but unknown to others', 'Holds a badge tied to its own key'],
-    rcv: ['Cannot tell who is calling', 'Knows the caller is Expedia\'s agent, but not for whom'],
-  },
-  4: {
-    pip: ['Holds Maya\'s permit, and has not met Expedia', 'In a live conversation with Expedia\'s agent'],
-    relays: ['Carry nothing', 'Carry the conversation, and can reuse none of it'],
-    expedia: ['Has a badge, but no task', 'Has the task, and the permits Muse offered'],
-  },
-  5: {
-    pipas: ['Has issued Muse\'s permit', 'Has issued the root permit, and need not be asked again'],
-    pip: ['Holds its permit for €5,000', 'Holds the root, and has delegated housing, up to €1,000'],
-    expedia: ['Has the task, but no housing authority', 'Holds housing, up to €1,000, and has delegated €400'],
-    housing: ['No authority', 'Holds a checked chain: a deposit, up to €400'],
-    scouts: ['No authority', 'Each can search, with a short-lived tool permit'],
-    airas: ['Knows nothing of the chain', 'Has checked the chain, and issued the scouts\' permits'],
-  },
-  6: {
-    pip: ['Holds its permit for €5,000', 'Has made a hand-off that only Expedia can use'],
-    pipas: ['Has issued Muse\'s permit', 'Has turned the hand-off into a grant for PayPal'],
-    expedia: ['No authority at PayPal', 'Holds a PayPal permit, tied to its key'],
-    ppas: ['Knows Maya, not Muse or Expedia', 'Has issued a PayPal permit for the closure'],
-    ppagent: ['Expects nothing', 'Has agreed the closing terms with Expedia'],
-    ppsvc: ['Not involved', 'Working on the closure, with an internal token'],
-  },
-  7: {
-    pip: ['Not involved yet', 'Has relayed Maya\'s signed approval'],
-    phone: ['Holds Maya\'s key', 'Has signed Maya\'s approval of €1,500'],
-    maya: ['Unaware of the €1,520 transfer', 'Has approved €1,500, on the phone and in PayPal\'s app'],
-    expedia: ['Holds the closing terms', 'Has proof Maya approved, and the single-use permit'],
-    ppagent: ['Wants to move €1,520', 'Has moved €1,500'],
-    pppay: ['Holds Maya\'s balance', 'Has moved €1,500, and marked the permit used'],
-    ppas: ['Has issued the closure permit', 'Has issued a single-use permit for €1,500'],
-  },
-  8: {
-    housing: ['Knows Maya\'s details', 'Has shared only the budget and dates'],
-    scouts: ['Hold search permits', 'Have searched, unlinked to Maya'],
-    attester: ['Has issued nothing', 'Has issued tokens, without knowing where they go'],
-    ohttp: ['Carries nothing', 'Saw addresses, but no searches'],
-    airtool: ['Has seen no searches', 'Has served authorized searches from unknown askers'],
-  },
-  9: {
-    maya: ['The search is running', 'Knows the search stopped, and that a refund is due'],
-    google: ['Maya is signed in', 'Would tell Muse if Maya signed out'],
-    pip: ['The housing permit is active', 'Has stopped the search, and withdrawn the permit'],
-    expedia: ['Running the housing search', 'Has stopped, and passed the stop on'],
-    housing: ['Searching, with a deposit paid', 'Has stopped, and asked for the refund'],
-    scouts: ['Searching', 'Stopped. Their permits no longer work.'],
-    airas: ['Honours the scouts\' chain', 'Refuses the chain'],
-  },
-  10: {
-    pip: ['The account is closed', 'Has recorded Maya\'s opt-out'],
-    ppco: ['Wants to keep Maya as a customer', 'Has received the opt-out, and stops its offers'],
-    ppas: ['Knows Maya\'s account', 'Has issued Muse a PayPal permit'],
-  },
-  11: {
-    all: ['Each keeps its own records', 'Each holds receipts from the log'],
-    log: ['Holds nothing for this task', 'Holds every signed record, watched by witnesses'],
-    reg: ['Has questions', 'Can check every answer itself'],
-  },
+ "1": {
+  "maya": [
+   "Wants help with the move",
+   "Signed in, and has allowed up to €5,000",
+   [
+    [
+     "Is signed in to Muse",
+     "Google",
+     "So Muse acts only for Maya",
+     "Every step"
+    ],
+    [
+     "Has allowed up to €5,000 for the move",
+     "Maya's own choice, in Muse's app",
+     "It caps what Muse and its helpers may spend",
+     "Steps 5 to 7"
+    ]
+   ]
+  ],
+  "pip": [
+   "Knows nothing about Maya",
+   "Knows this is Maya, and has recorded the €5,000 limit",
+   [
+    [
+     "That this is Maya, under an identifier only Muse gets",
+     "Google, in a signed sign-in statement",
+     "To act only for Maya, and never mix Maya up with anyone else",
+     "Every step"
+    ],
+    [
+     "Maya's limit: the move, up to €5,000",
+     "Maya, in Muse's own app",
+     "So it never commits more than Maya allowed",
+     "Steps 5 and 6, when it hands authority on"
+    ],
+    [
+     "Where to hear if Maya signs out",
+     "Google",
+     "To stop everything at once if Maya's session ends",
+     "Step 9"
+    ]
+   ]
+  ],
+  "google": [
+   "Knows Maya's account",
+   "Has told Muse this is Maya, and vouched for Maya's phone key",
+   [
+    [
+     "Has told Muse this is Maya",
+     "Google's own account for Maya",
+     "So Muse knows whom it acts for",
+     "Now, and to sign Maya out of Muse in step 9"
+    ],
+    [
+     "Has vouched that the key on Maya's phone is Maya's",
+     "The phone proving it holds the key, with Maya signed in",
+     "So others can check that a yes came from Maya, not Muse",
+     "Step 7"
+    ]
+   ]
+  ],
+  "phone": [
+   "An ordinary phone",
+   "Holds a key that Google vouches is Maya's",
+   [
+    [
+     "A key that signs only after Maya's fingerprint, and Google's statement that it is Maya's",
+     "Made on the phone, vouched for by Google",
+     "So Maya can approve things in a way Muse cannot fake",
+     "Step 7, approving €1,500"
+    ]
+   ]
+  ]
+ },
+ "2": {
+  "maya": [
+   "Signed in to Muse",
+   "Has allowed search-only access",
+   [
+    [
+     "Has allowed Muse to search listings, and nothing more",
+     "Maya's choice, on Airbnb's own page",
+     "To keep Muse's access as small as the task",
+     "While Muse searches"
+    ]
+   ]
+  ],
+  "pip": [
+   "Has never used this tool",
+   "Holds a search-only permit for this tool",
+   [
+    [
+     "Which server issues permits for the tool",
+     "The tool's published details",
+     "So it asks the right server, not a fake one",
+     "Getting the permit"
+    ],
+    [
+     "A permit for this tool alone, tied to Muse's key",
+     "Airbnb's permit server",
+     "To call the tool, and nothing else",
+     "Each search"
+    ],
+    [
+     "Listings",
+     "Airbnb's search tool",
+     "To pick flats, as information only",
+     "Planning the move"
+    ]
+   ]
+  ],
+  "airtool": [
+   "Has never seen Muse",
+   "Has served listings to Muse",
+   [
+    [
+     "That the caller is Muse, with a valid permit",
+     "The permit, and a fresh proof from Muse's key",
+     "To serve only authorized callers",
+     "Each call"
+    ]
+   ]
+  ],
+  "airas": [
+   "Has no account for Muse",
+   "Knows Muse's keys from its web address, and issued a permit",
+   [
+    [
+     "Who Muse is: its keys and return addresses",
+     "Muse's own web address",
+     "To know who will hold the permit, without an account",
+     "Every permit for Muse"
+    ],
+    [
+     "That Maya approved search access",
+     "Maya, on its own page",
+     "To issue only what Maya allowed",
+     "This permit"
+    ]
+   ]
+  ],
+  "airup": [
+   "Not involved",
+   "Has answered the tool, which used its own permit",
+   [
+    [
+     "That the request comes from Airbnb's search tool",
+     "The tool's own permit",
+     "To answer only Airbnb's own services",
+     "Each request"
+    ]
+   ]
+  ]
+ },
+ "3": {
+  "expplat": [
+   "Runs the agent",
+   "Has badged the agent and its key",
+   [
+    [
+     "Which software is running, and its key",
+     "Its own check of the machine and container",
+     "To vouch only for the real agent",
+     "Badging the agent"
+    ]
+   ]
+  ],
+  "expedia": [
+   "Running, but unknown to others",
+   "Holds a badge tied to its own key",
+   [
+    [
+     "A badge naming the agent and its key",
+     "Expedia's platform",
+     "To prove which software it is",
+     "Every call to another party"
+    ]
+   ]
+  ],
+  "rcv": [
+   "Cannot tell who is calling",
+   "Knows the caller is Expedia's agent, but not for whom",
+   [
+    [
+     "That the caller is Expedia's agent",
+     "The badge, under Expedia's published keys, and a fresh proof",
+     "To refuse impostors",
+     "Each request"
+    ],
+    [
+     "Nothing yet about whom the agent acts for",
+     "No one, by design",
+     "Permission comes separately, from Maya's chain of permits",
+     "Steps 5 and 6"
+    ]
+   ]
+  ]
+ },
+ "4": {
+  "pip": [
+   "Holds Maya's permit, and has not met Expedia",
+   "In a live conversation with Expedia's agent",
+   [
+    [
+     "That the other end is Expedia's agent, live now",
+     "Its badge, and its signature over Muse's fresh value",
+     "To hand over the task safely",
+     "The whole move"
+    ]
+   ]
+  ],
+  "relays": [
+   "Carry nothing",
+   "Carry the conversation, and can reuse none of it",
+   [
+    [
+     "Which messages to forward",
+     "The conversation's track names",
+     "To deliver, and nothing more",
+     "While the conversation lasts"
+    ]
+   ]
+  ],
+  "expedia": [
+   "Has a badge, but no task",
+   "Has the task, and the permits Muse offered",
+   [
+    [
+     "That the request came from Muse, unchanged",
+     "Muse's signature over the exact message",
+     "To start work only on a genuine request",
+     "Now"
+    ],
+    [
+     "The task, and the permits for it",
+     "Muse",
+     "To act for Maya within them",
+     "Steps 5 to 7"
+    ]
+   ]
+  ]
+ },
+ "5": {
+  "pipas": [
+   "Has nothing for other companies yet",
+   "Has signed the root permit, and need not be asked again",
+   [
+    [
+     "That Muse holds Maya's €5,000 limit",
+     "Muse's own records",
+     "To sign a root permit that other companies can check",
+     "Every later check of the chain"
+    ]
+   ]
+  ],
+  "pip": [
+   "Has Maya's limit only in its own system",
+   "Holds the root, and has delegated housing, up to €1,000",
+   [
+    [
+     "A root permit that others can check",
+     "Muse's server",
+     "To start a chain other companies can verify",
+     "Every delegation"
+    ],
+    [
+     "That Expedia's agent holds housing, up to €1,000",
+     "Its own signature",
+     "To know what it handed out, and to withdraw it",
+     "Step 9"
+    ]
+   ]
+  ],
+  "expedia": [
+   "Has the task, but no housing authority",
+   "Holds housing, up to €1,000, and has delegated €400",
+   [
+    [
+     "Housing authority, up to €1,000",
+     "A link signed by Muse",
+     "To act on housing for Maya",
+     "Finding the flat"
+    ],
+    [
+     "That its housing agent may pay a deposit, up to €400",
+     "Its own signature",
+     "To keep its helper within limits",
+     "Paying the deposit"
+    ]
+   ]
+  ],
+  "housing": [
+   "No authority",
+   "Holds a checked chain: a deposit, up to €400",
+   [
+    [
+     "A chain back to Muse's server, each link smaller",
+     "Muse and Expedia's agent",
+     "To act within limits anyone can check",
+     "Paying the deposit"
+    ],
+    [
+     "Maya, only as a code name",
+     "The root permit",
+     "So it cannot learn or reveal who Maya is",
+     "Throughout"
+    ]
+   ]
+  ],
+  "scouts": [
+   "No authority",
+   "Each can search, with a short-lived tool permit",
+   [
+    [
+     "A search-only link",
+     "The housing agent",
+     "To search, and nothing else",
+     "Searching"
+    ],
+    [
+     "A short-lived tool permit, tied to its own key",
+     "Airbnb's permit server",
+     "To call the search tool",
+     "Each search, for a few minutes"
+    ]
+   ]
+  ],
+  "airas": [
+   "Knows nothing of the chain",
+   "Has checked the chain, and issued the scouts' permits",
+   [
+    [
+     "That each scout holds a valid chain, narrowing at every link",
+     "The chain, and the scout's proof",
+     "To issue permits only within Maya's limits",
+     "Each new permit"
+    ],
+    [
+     "Where to check whether a link is withdrawn",
+     "Muse's published status list",
+     "To refuse withdrawn chains",
+     "Step 9"
+    ]
+   ]
+  ]
+ },
+ "6": {
+  "pip": [
+   "Holds Maya's €5,000 limit",
+   "Has made a hand-off that only Expedia can use",
+   [
+    [
+     "That Expedia's agent may close the account, up to €2,000",
+     "Muse's server",
+     "To limit Expedia to exactly this job",
+     "Steps 6 and 7"
+    ]
+   ]
+  ],
+  "pipas": [
+   "Has signed the root permit",
+   "Has turned the hand-off into a grant for PayPal",
+   [
+    [
+     "That Expedia's agent is the one the hand-off names",
+     "Expedia's agent's badge",
+     "To give the grant only to the agent Muse chose",
+     "Issuing the grant"
+    ]
+   ]
+  ],
+  "expedia": [
+   "No authority at PayPal",
+   "Holds a PayPal permit, tied to its key",
+   [
+    [
+     "A grant for PayPal, signed by Muse's server",
+     "Muse's server",
+     "To ask PayPal for a permit",
+     "Once, now"
+    ],
+    [
+     "A PayPal permit naming Maya as PayPal knows Maya",
+     "PayPal's permit server",
+     "To act at PayPal, up to €2,000",
+     "Steps 6 and 7"
+    ]
+   ]
+  ],
+  "ppas": [
+   "Knows Maya, but not Muse or Expedia",
+   "Has issued a PayPal permit for the closure",
+   [
+    [
+     "That Muse's server vouches for Maya, and who is acting",
+     "The grant, under the key PayPal trusts by agreement",
+     "To decide under its own rules",
+     "Issuing the permit"
+    ],
+    [
+     "Which of its customers this is",
+     "Its own records",
+     "To tie the request to Maya's real account",
+     "Now"
+    ]
+   ]
+  ],
+  "ppagent": [
+   "Expects nothing",
+   "Has agreed the closing terms with Expedia",
+   [
+    [
+     "That Expedia's agent acts for Maya, as an adversary",
+     "Expedia's signed declaration",
+     "To negotiate knowing whose side it is on",
+     "The whole conversation"
+    ],
+    [
+     "The agreed terms",
+     "Both principals' confirmations",
+     "To close exactly as agreed",
+     "Step 7"
+    ]
+   ]
+  ],
+  "ppsvc": [
+   "Not involved",
+   "Working on the closure, with an internal token",
+   [
+    [
+     "Which request each call belongs to",
+     "PayPal's internal token",
+     "To do only this request's work",
+     "Each internal call"
+    ]
+   ]
+  ]
+ },
+ "7": {
+  "pip": [
+   "Not involved yet",
+   "Has relayed Maya's signed approval",
+   [
+    [
+     "What PayPal asked, in a signed challenge",
+     "PayPal payments, through two agents",
+     "To show Maya the real request",
+     "Asking Maya"
+    ]
+   ]
+  ],
+  "phone": [
+   "Holds Maya's key",
+   "Has signed Maya's approval of €1,500",
+   [
+    [
+     "Maya's approval of €1,500",
+     "Maya, with a fingerprint",
+     "So anyone can check that Maya, not Muse, agreed",
+     "Now, and for the regulator in step 11"
+    ]
+   ]
+  ],
+  "maya": [
+   "Unaware of the €1,520 transfer",
+   "Has approved €1,500, on the phone and in PayPal's app",
+   [
+    [
+     "That €1,500 will move, not €1,520",
+     "PayPal's challenge, shown on the phone",
+     "To agree to the exact transfer",
+     "Now"
+    ]
+   ]
+  ],
+  "expedia": [
+   "Holds the closing terms",
+   "Has proof Maya approved, and the single-use permit",
+   [
+    [
+     "That Maya approved €1,500",
+     "The phone's signature, under Google's statement",
+     "To pass on an approval it can prove",
+     "Answering PayPal's agent"
+    ],
+    [
+     "A single-use permit for €1,500",
+     "PayPal's permit server",
+     "To give PayPal's agent exactly this approval",
+     "Once"
+    ]
+   ]
+  ],
+  "ppagent": [
+   "Wants to move €1,520",
+   "Has moved €1,500",
+   [
+    [
+     "That its request was approved, for €1,500",
+     "Expedia's signed answer",
+     "To make only the approved transfer",
+     "Once"
+    ]
+   ]
+  ],
+  "pppay": [
+   "Holds Maya's balance",
+   "Has moved €1,500, and marked the permit used",
+   [
+    [
+     "That this exact transfer is approved",
+     "The single-use permit",
+     "To move only approved money, and only once",
+     "This transfer"
+    ]
+   ]
+  ],
+  "ppas": [
+   "Has issued the closure permit",
+   "Has issued a single-use permit for €1,500",
+   [
+    [
+     "That Maya confirmed €1,500",
+     "Maya, in PayPal's own app",
+     "To approve under PayPal's own rules",
+     "This permit"
+    ]
+   ]
+  ]
+ },
+ "8": {
+  "housing": [
+   "Knows Maya's details",
+   "Has shared only the budget and dates",
+   [
+    [
+     "What it chose to share",
+     "Its own decision",
+     "To give scouts only what a search needs",
+     "Each search"
+    ]
+   ]
+  ],
+  "scouts": [
+   "Hold search permits",
+   "Have searched, unlinked to Maya",
+   [
+    [
+     "Maya's budget and dates, not Maya's name",
+     "The housing agent",
+     "To search well without knowing who for",
+     "Searching"
+    ],
+    [
+     "Anonymous tokens",
+     "Muse's token issuer",
+     "To prove they may search, without saying who they are",
+     "Each search"
+    ]
+   ]
+  ],
+  "attester": [
+   "Has issued nothing",
+   "Has issued tokens, without knowing where they go",
+   [
+    [
+     "How many tokens each chain got",
+     "The scouts' chains",
+     "To limit how much each chain can search",
+     "Issuing tokens"
+    ]
+   ]
+  ],
+  "ohttp": [
+   "Carries nothing",
+   "Saw addresses, but no searches",
+   [
+    [
+     "The scouts' network addresses",
+     "The connections",
+     "Only to forward, then forget",
+     "Each request"
+    ]
+   ]
+  ],
+  "airtool": [
+   "Has seen no searches",
+   "Has served authorized searches from unknown askers",
+   [
+    [
+     "That some authorized agent searched",
+     "A valid token",
+     "To serve only authorized searches",
+     "Each search"
+    ]
+   ]
+  ]
+ },
+ "9": {
+  "maya": [
+   "The search is running",
+   "Knows the search stopped, and that a refund is due",
+   [
+    [
+     "That everything stopped, except a deposit already paid",
+     "Muse, from every agent's answer",
+     "To know what is left to fix",
+     "Getting the refund"
+    ]
+   ]
+  ],
+  "google": [
+   "Maya is signed in",
+   "Would tell Muse if Maya signed out",
+   [
+    [
+     "Where to send a sign-out notice for Muse",
+     "Maya's sign-in in step 1",
+     "To end Muse's session when Maya's ends",
+     "Any time"
+    ]
+   ]
+  ],
+  "pip": [
+   "The housing permit is active",
+   "Has stopped the search, and withdrawn the permit",
+   [
+    [
+     "What each agent did, and what could not be undone",
+     "The agents' answers",
+     "To tell Maya the truth",
+     "Now"
+    ],
+    [
+     "That the housing permit is withdrawn",
+     "Its own published list",
+     "So no agent can use it again",
+     "Every later check"
+    ]
+   ]
+  ],
+  "expedia": [
+   "Running the housing search",
+   "Has stopped, and passed the stop on",
+   [
+    [
+     "That Muse stopped the search",
+     "Muse's signed cancel",
+     "To stop only on a genuine request",
+     "Now"
+    ]
+   ]
+  ],
+  "housing": [
+   "Searching, with a deposit paid",
+   "Has stopped, and asked for the refund",
+   [
+    [
+     "That the search is cancelled",
+     "Expedia's agent",
+     "To stop its scouts",
+     "Now"
+    ]
+   ]
+  ],
+  "scouts": [
+   "Searching",
+   "Stopped. Their permits no longer work.",
+   [
+    [
+     "That the search is cancelled",
+     "The housing agent",
+     "To stop searching",
+     "Now"
+    ]
+   ]
+  ],
+  "airas": [
+   "Honours the scouts' chain",
+   "Refuses the chain",
+   [
+    [
+     "That the housing link is withdrawn",
+     "Muse's signed status list",
+     "To refuse new permits from that chain",
+     "Every later request"
+    ]
+   ]
+  ]
+ },
+ "10": {
+  "pip": [
+   "The account is closed",
+   "Has recorded Maya's opt-out",
+   [
+    [
+     "That this is PayPal's genuine agent",
+     "PayPal's website, and the agent's key",
+     "To avoid fake bank contact",
+     "The conversation"
+    ],
+    [
+     "That PayPal's agent acts for PayPal",
+     "Its signed declaration",
+     "To weigh its offers accordingly",
+     "The conversation"
+    ]
+   ]
+  ],
+  "ppco": [
+   "Wants to keep Maya as a customer",
+   "Has received the opt-out, and stops its offers",
+   [
+    [
+     "That Maya wants no more contact",
+     "Muse's signed message ending the conversation",
+     "To stop offers, and to show it was told",
+     "Any later contact"
+    ]
+   ]
+  ],
+  "ppas": [
+   "Knows Maya's account",
+   "Has issued Muse a PayPal permit",
+   [
+    [
+     "That Muse may see the closed account",
+     "Its own rules",
+     "To share only what Muse needs",
+     "The closing statement"
+    ]
+   ]
+  ]
+ },
+ "11": {
+  "all": [
+   "Each keeps its own records",
+   "Each holds receipts from the log",
+   [
+    [
+     "A receipt for each record",
+     "The evidence log",
+     "To prove later what it relied on, and when",
+     "Any dispute"
+    ]
+   ]
+  ],
+  "log": [
+   "Holds nothing for this task",
+   "Holds every signed record, watched by witnesses",
+   [
+    [
+     "Every signed record, in order",
+     "Every party",
+     "To keep a history nobody can rewrite",
+     "Months later"
+    ]
+   ]
+  ],
+  "reg": [
+   "Has questions",
+   "Can check every answer itself",
+   [
+    [
+     "Who started, asked, approved and did what",
+     "The log's records, under each signer's key",
+     "To decide without trusting any one party",
+     "The inquiry"
+    ]
+   ]
+  ]
+ }
 };
 
 // How the world looks when each step starts, and when it ends

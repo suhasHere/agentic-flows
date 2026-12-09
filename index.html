@@ -179,6 +179,18 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .ba td:first-child { font-weight: 600; width: 28%; }
 .ba td.a { color: var(--ok-text); }
 .story h4 { margin: 18px 0 2px; font-size: 13.5px; }
+.story .lead.small { font-size: 12.5px; margin-bottom: 10px; }
+.bas { display: grid; gap: 10px; }
+.baa { padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--edge); border-left: 3px solid var(--ac); }
+.ban { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.bab { font-size: 12.5px; color: var(--muted); }
+.bab b { display: inline-block; min-width: 46px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
+.bab.a { color: var(--text); }
+.bab.a b { color: var(--ok-text); }
+.baf { margin: 8px 0 0; padding: 7px 9px; border-radius: 9px; background: var(--ok-bg); }
+.baf dt { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+.baf dd { margin: 0; font-size: 12px; display: grid; grid-template-columns: 40px 1fr; gap: 6px; }
+.baf dd span { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
 .stagetag i { width: 20px; height: 20px; border-radius: 6px; background: var(--lc); color: #fff; display: grid; place-items: center; font: 700 11px/1 Inter, sans-serif; font-style: normal; }
 
 /* story panel */
@@ -586,7 +598,13 @@ function storyHTML() {
   if (layer === 1) return `${kick}<h3>What each one does</h3>
     <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
     <h4>Each actor, before and after</h4>
-    <table class="ba"><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>${sc.actors.map(([id]) => { const [b0, b1] = (STATES[step] || {})[id] || ['', '']; return `<tr><td>${esc(ACTORS[id][0])}</td><td>${esc(b0)}</td><td class="a">${esc(b1)}</td></tr>`; }).join('')}</tbody></table>`;
+    <p class="lead small">What each one now knows or holds, who it came from, why it needs it, and when it is used.</p>
+    <div class="bas">${sc.actors.map(([id]) => {
+      const [b0, b1, facts = []] = (STATES[step] || {})[id] || ['', ''];
+      return `<div class="baa" style="--ac:${orgVar(id)}"><div class="ban">${esc(ACTORS[id][0])}</div>
+        <div class="bab"><b>Before</b>${esc(b0)}</div><div class="bab a"><b>After</b>${esc(b1)}</div>
+        ${facts.map(([w, f, y, u]) => `<dl class="baf"><dt>${esc(w)}</dt><dd><span>From</span>${esc(f)}</dd><dd><span>Why</span>${esc(y)}</dd><dd><span>Used</span>${esc(u)}</dd></dl>`).join('')}</div>`;
+    }).join('')}</div>`;
   const cards = sc.trust.map(([who, what, why, how, by, st], i) => `<div class="tcard" data-t="${i}">
       <div class="th"><span class="sh">${SHIELD}<span>${i + 1}</span></span><div><div class="tw">${esc(ACTORS[who][0])} must trust</div><div class="tt">${esc(what)}</div></div></div>
       <dl><div><dt>Why it needs this</dt><dd>${esc(why)}</dd></div><div><dt>How it can</dt><dd>${esc(how)}</dd></div></dl>
