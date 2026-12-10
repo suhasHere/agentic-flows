@@ -19,16 +19,16 @@ const ACTORS = {
   phone: ['Maya\'s phone', 'Holds a key only Maya\'s fingerprint unlocks', 'maya', 'phone', 'Maya\'s phone'],
   google: ['Google', 'Where Maya signs in', 'google', 'id', 'Maya\'s OP'],
   pip: ['Muse', 'Maya\'s personal AI agent', 'pip', 'agent', 'Pip'],
-  pipas: ['Muse\'s server', 'Muse\'s own backend. Signs what others check.', 'pip', 'server', 'AS-P'],
+  pipas: ['Muse\'s authorization server', 'Muse\'s own. Signs tokens that others check.', 'pip', 'server', 'AS-P'],
   attester: ['Muse\'s token issuer', 'Hands out anonymous tokens', 'pip', 'server', 'Delegation Attester'],
   expedia: ['Expedia\'s trip agent', 'Plans the move for Muse', 'expedia', 'agent', 'Atlas'],
   expplat: ['Expedia\'s platform', 'Runs Expedia\'s agents', 'expedia', 'server', 'Atlas\'s platform'],
   housing: ['Expedia\'s housing agent', 'Finds the flat', 'expedia', 'agent', 'Housing agent'],
   scouts: ['8 scouts', 'Expedia agents that search listings', 'expedia', 'agents', 'Scouts'],
   airtool: ['Airbnb\'s search tool', 'An AI tool for listings', 'airbnb', 'tool', 'Listings MCP server'],
-  airas: ['Airbnb\'s permit server', 'Issues permits for the tool', 'airbnb', 'server', 'Listings AS'],
+  airas: ['Airbnb\'s authorization server', 'Issues access tokens for the tool', 'airbnb', 'server', 'Listings AS'],
   airup: ['Airbnb\'s data service', 'The tool calls it for some answers', 'airbnb', 'cloud', 'Upstream API'],
-  ppas: ['PayPal\'s permit server', 'Issues PayPal permits', 'paypal', 'server', 'AS-B'],
+  ppas: ['PayPal\'s authorization server', 'Issues PayPal access tokens', 'paypal', 'server', 'AS-B'],
   ppagent: ['PayPal\'s account agent', 'Handles closing the account', 'paypal', 'agent', 'Ledger'],
   ppsvc: ['PayPal\'s services', 'Inside PayPal', 'paypal', 'cloud', 'Bank services'],
   pppay: ['PayPal payments', 'Moves the money', 'paypal', 'cloud', 'Payment API'],
@@ -68,18 +68,18 @@ const SCENES = {
     story: 'Muse wants to search for flats in Lisbon with Airbnb\'s search tool, which it has never used. There is no account and no setup, yet Muse needs access that works only for searching, and only at this tool.',
     actors: [['maya', 12, 76], ['pip', 30, 32], ['airtool', 62, 32], ['airas', 62, 76], ['airup', 88, 32]],
     actions: [
-      ['pip', 'airtool', 'Search?', 'Muse asks the tool for listings. The tool says it needs a permit, and names the server that issues them.'],
-      ['pip', 'airas', 'Here is who I am', 'Muse asks Airbnb\'s permit server for a permit. Instead of an account, Muse gives a web address where its details live.'],
+      ['pip', 'airtool', 'Search?', 'Muse asks the tool for listings. The tool says it needs an access token, and names the server that issues them.'],
+      ['pip', 'airas', 'Here is who I am', 'Muse asks Airbnb\'s authorization server for an access token. Instead of an account, Muse gives a web address where its details live.'],
       ['maya', 'airas', 'Allows search', 'Maya approves search-only access for Muse.'],
-      ['airas', 'pip', 'Search permit', 'The server gives Muse a permit that works only at this tool, only for searching, and only for Muse.'],
-      ['airtool', 'airup', 'Its own permit', 'If the tool needs another Airbnb service, it gets its own permit for that rather than passing Muse\'s along.'],
+      ['airas', 'pip', 'Access token', 'The server gives Muse an access token that works only at this tool, only for searching, and only for Muse.'],
+      ['airtool', 'airup', 'Its own token', 'If the tool needs another Airbnb service, it gets its own token for that rather than passing Muse\'s along.'],
       ['airtool', 'pip', 'Listings', 'The tool returns listings. Muse treats them as information, never as instructions.'],
     ],
     trust: [
-      ['pip', 'That it is asking the server this tool really uses', 'A fake server could hand out a permit and watch what Muse does, or trick Maya into approving something else.', 'The tool publishes which server it trusts, and that server\'s published details confirm its name.', 'airtool', [1]],
-      ['airas', 'That this really is Muse, with no account', 'It must know who will hold the permit and where to send Maya back. Otherwise anyone could claim to be Muse.', 'Muse\'s identity is a web address on Muse\'s own domain, listing Muse\'s keys and return addresses.', 'pip', [2]],
-      ['airtool', 'That the permit is meant for it, and used by Muse', 'A permit for another service, or a stolen one, must not open this tool.', 'The permit names this tool alone, and is tied to Muse\'s key.', 'airas', [3]],
-      ['pip', 'Nothing in the listings, as an instruction', 'Listings are written by strangers and could hide instructions aimed at an AI.', 'Only permits grant anything. Nothing a tool returns can.', null, [4]],
+      ['pip', 'That it is asking the server this tool really uses', 'A fake server could hand out an access token and watch what Muse does, or trick Maya into approving something else.', 'The tool publishes which server it trusts, and that server\'s published details confirm its name.', 'airtool', [1]],
+      ['airas', 'That this really is Muse, with no account', 'It must know who will hold the access token and where to send Maya back. Otherwise anyone could claim to be Muse.', 'Muse\'s identity is a web address on Muse\'s own domain, listing Muse\'s keys and return addresses.', 'pip', [2]],
+      ['airtool', 'That the access token is meant for it, and used by Muse', 'An access token for another service, or a stolen one, must not open this tool.', 'The access token names this tool alone, and is tied to Muse\'s key.', 'airas', [3]],
+      ['pip', 'Nothing in the listings, as an instruction', 'Listings are written by strangers and could hide instructions aimed at an AI.', 'Only tokens grant anything. Nothing a tool returns can.', null, [4]],
     ],
     lanes: { maya: 'maya', pip: 'pip', mcp: 'airtool', las: 'airas', up: 'airup' },
   },
@@ -95,7 +95,7 @@ const SCENES = {
     trust: [
       ['expplat', 'That it is badging the real agent', 'A badge is only as good as its issuer\'s check. Badging an impostor would let it pass as Expedia\'s agent everywhere.', 'The platform checks the software from the machine and container it runs on.', null, [1]],
       ['rcv', 'That the caller is really Expedia\'s agent', 'Anyone can claim to be Expedia. Acting on an impostor\'s request could leak Maya\'s data or spend Maya\'s money.', 'The badge is signed by Expedia\'s platform, and the proof shows the caller holds the badge\'s key, for this request only.', 'expplat', [2]],
-      ['rcv', 'Nothing about whom the agent works for', 'Expedia\'s agent works for many people. Its badge must not be mistaken for permission to act for Maya.', 'The badge carries no permissions. Permission comes separately, from Maya\'s chain of permits.', null, [2]],
+      ['rcv', 'Nothing about whom the agent works for', 'Expedia\'s agent works for many people. Its badge must not be mistaken for permission to act for Maya.', 'The badge carries no permissions. Permission comes separately, from Maya\'s chain of delegation tokens.', null, [2]],
     ],
     lanes: { plat: 'expplat', atlas: 'expedia', rcv: 'rcv' },
   },
@@ -105,7 +105,7 @@ const SCENES = {
     actors: [['pip', 16, 32], ['relays', 50, 76], ['expedia', 84, 32]],
     actions: [
       ['pip', 'expedia', 'Reads its profile', 'Muse reads Expedia\'s published profile to learn what the agent offers.'],
-      ['pip', 'relays', 'Opens the task', 'Muse opens a conversation for the move, with a fresh random value and the permits Expedia will need, all signed.'],
+      ['pip', 'relays', 'Opens the task', 'Muse opens a conversation for the move, with a fresh random value and the delegation tokens Expedia will need, all signed.'],
       ['relays', 'expedia', 'Carries it', 'The relays carry the message to Expedia\'s agent.'],
       ['expedia', 'pip', 'Accepts, via the relays', 'Expedia\'s agent accepts, signing Muse\'s random value and adding one of its own, which Muse signs back.'],
     ],
@@ -119,58 +119,58 @@ const SCENES = {
   },
   5: {
     title: 'Authority is handed down the housing branch',
-    story: 'Expedia\'s agent hands the flat hunt to its housing agent, which sends eight scouts to search. Each gets a smaller slice of Maya\'s €5,000, and nobody has to ask Muse\'s server again.',
+    story: 'Expedia\'s agent hands the flat hunt to its housing agent, which sends eight scouts to search. Each gets a smaller slice of Maya\'s €5,000, and nobody has to ask Muse\'s authorization server again.',
     actors: [['pipas', 12, 24], ['pip', 12, 74], ['expedia', 38, 50], ['housing', 62, 50], ['scouts', 86, 22], ['airas', 86, 84]],
     actions: [
-      ['pipas', 'pip', 'Root permit', 'Muse\'s server gives Muse a root permit for the move, up to €5,000, naming Maya only by a code name.'],
-      ['pip', 'expedia', 'Housing, €1,000', 'Muse signs a narrower permit for Expedia\'s agent: housing, up to €1,000.'],
+      ['pipas', 'pip', 'Root delegation token', 'Muse\'s authorization server gives Muse a root delegation token for the move, up to €5,000, naming Maya only by a code name.'],
+      ['pip', 'expedia', 'Housing, €1,000', 'Muse signs a narrower delegation token for Expedia\'s agent: housing, up to €1,000.'],
       ['expedia', 'housing', 'Deposit, €400', 'Expedia\'s agent signs a narrower one for its housing agent: a deposit, up to €400.'],
-      ['housing', 'scouts', 'Search only', 'The housing agent gives each scout a permit to search, and nothing else.'],
-      ['scouts', 'airas', 'Swap for a tool permit', 'Each scout shows the whole chain to Airbnb\'s permit server, and gets a short-lived permit for the search tool.'],
+      ['housing', 'scouts', 'Search only', 'The housing agent gives each scout a delegation token to search, and nothing else.'],
+      ['scouts', 'airas', 'Swap for an access token', 'Each scout shows the whole chain to Airbnb\'s authorization server, and gets a short-lived access token for the search tool.'],
     ],
     trust: [
-      ['expedia', 'That the housing permit really comes from Muse', 'Expedia is about to act on Maya\'s money on Muse\'s word.', 'Muse\'s signature checks against the key named in Muse\'s own root permit.', 'pip', [2]],
-      ['housing', 'That each slice is smaller than the one before', 'Any agent could try to give itself, or a helper, more than it was given. Unchecked, €400 could become €5,000.', 'Each link names its parent and is signed by the agent that delegated it. The housing agent checks every link back to Muse\'s server.', 'pipas', [3]],
+      ['expedia', 'That the housing delegation token really comes from Muse', 'Expedia is about to act on Maya\'s money on Muse\'s word.', 'Muse\'s signature checks against the key named in Muse\'s own root delegation token.', 'pip', [2]],
+      ['housing', 'That each slice is smaller than the one before', 'Any agent could try to give itself, or a helper, more than it was given. Unchecked, €400 could become €5,000.', 'Each link names its parent and is signed by the agent that delegated it. The housing agent checks every link back to Muse\'s authorization server.', 'pipas', [3]],
       ['airas', 'That the scout really holds its link, and it is still valid', 'Chains can be copied. A copied chain must not let an outsider search, and a withdrawn one must not work at all.', 'The scout proves it holds the key its own link names, and the server checks that no link has been withdrawn.', 'pipas', [4]],
     ],
     lanes: { asp: 'pipas', pip: 'pip', atlas: 'expedia', ha: 'housing', sc: 'scouts', las: 'airas' },
   },
   6: {
     title: 'Crossing into PayPal',
-    story: 'Maya\'s old account at PayPal must be closed and the balance moved. PayPal runs its own permit server and accepts no outside permit at its door, so Muse\'s authority has to become a PayPal permit.',
+    story: 'Maya\'s old account at PayPal must be closed and the balance moved. PayPal runs its own authorization server and accepts no outside token at its door, so Muse\'s authority has to become a PayPal access token.',
     actors: [['pip', 12, 26], ['pipas', 12, 76], ['expedia', 38, 50], ['ppagent', 66, 24], ['ppsvc', 88, 24], ['ppas', 66, 78]],
     actions: [
       ['pip', 'pipas', 'Hand-off for Expedia', 'Muse asks its own server for a hand-off: close the account, up to €2,000, usable only by Expedia\'s agent.'],
-      ['expedia', 'pipas', 'Swap for a grant', 'Expedia\'s agent swaps the hand-off for a grant addressed to PayPal\'s permit server.'],
-      ['expedia', 'ppas', 'Grant', 'PayPal\'s permit server checks the grant under its own rules, and issues a PayPal permit tied to Expedia\'s agent.'],
+      ['expedia', 'pipas', 'Swap for a grant', 'Expedia\'s agent swaps the hand-off for a grant addressed to PayPal\'s authorization server.'],
+      ['expedia', 'ppas', 'Grant', 'PayPal\'s authorization server checks the grant under its own rules, and issues a PayPal access token tied to Expedia\'s agent.'],
       ['expedia', 'ppagent', 'Close the account', 'Expedia\'s agent opens a conversation with PayPal\'s account agent, says whose side it is on, and agrees the terms.'],
-      ['ppagent', 'ppsvc', 'Internal work', 'Inside PayPal, services pass a PayPal-only token, never Expedia\'s permit.'],
+      ['ppagent', 'ppsvc', 'Internal work', 'Inside PayPal, services pass a PayPal-only token, never Expedia\'s access token.'],
     ],
     trust: [
       ['pipas', 'That only Expedia\'s agent can use the hand-off', 'A hand-off grabbed by another agent must be worthless.', 'The hand-off names Expedia\'s agent, which must prove its own identity to use it.', 'expedia', [2]],
-      ['ppas', 'Muse\'s server, to vouch for Maya', 'PayPal has never dealt with Muse or Expedia. Its only relationship is with Maya, through an agreement with Muse\'s server.', 'The grant is signed by Muse\'s server under a key PayPal trusts by agreement, and maps to PayPal\'s own record of Maya.', 'pipas', [3]],
+      ['ppas', 'Muse\'s authorization server, to vouch for Maya', 'PayPal has never dealt with Muse or Expedia. Its only relationship is with Maya, through an agreement with Muse\'s authorization server.', 'The grant is signed by Muse\'s authorization server under a key PayPal trusts by agreement, and maps to PayPal\'s own record of Maya.', 'pipas', [3]],
       ['ppagent', 'Whose side each agent is on', 'Closing an account is adversarial. Each side must know it is dealing with an agent, and whom it represents, before agreeing anything.', 'Each side declares it in signed messages, and both principals confirm the same terms.', null, [4, 5]],
-      ['ppsvc', 'That internal calls belong to this request', 'An outside permit passed deep inside PayPal would spread to places it does not belong.', 'A short-lived internal token carries only what each call needs.', 'ppagent', [5]],
+      ['ppsvc', 'That internal calls belong to this request', 'An outside access token passed deep inside PayPal would spread to places it does not belong.', 'A short-lived internal token carries only what each call needs.', 'ppagent', [5]],
     ],
     lanes: { pip: 'pip', asp: 'pipas', atlas: 'expedia', asb: 'ppas', ledger: 'ppagent', bank: 'ppsvc' },
   },
   7: {
     title: 'Approving one transfer',
-    story: 'To close the account, PayPal must move €1,520. PayPal will not move money on a general permit. It wants Maya\'s yes for exactly this transfer, and Maya decides €1,500 is right.',
+    story: 'To close the account, PayPal must move €1,520. PayPal will not move money on a general access token. It wants Maya\'s yes for exactly this transfer, and Maya decides €1,500 is right.',
     actors: [['pip', 11, 24], ['phone', 11, 78], ['maya', 39, 82], ['expedia', 39, 24], ['ppagent', 70, 22], ['pppay', 90, 56], ['ppas', 70, 84]],
     actions: [
       ['ppagent', 'pppay', 'Move €1,520', 'PayPal\'s account agent asks to move €1,520. The payment service refuses until this exact transfer is approved, in a signed challenge.'],
       ['ppagent', 'expedia', 'Approve this?', 'The account agent asks Expedia\'s agent for approval, passing the challenge on unchanged.'],
       ['expedia', 'pip', 'Ask Maya', 'Expedia\'s agent passes it to Muse, the only one who can reach Maya.'],
       ['pip', 'phone', 'Show the details', 'Maya\'s phone shows the details from the signed challenge, not words an agent wrote. Maya approves €1,500 with a fingerprint.'],
-      ['ppas', 'maya', 'Confirm in PayPal', 'PayPal also asks Maya in its own app, then issues a single-use permit for €1,500.'],
-      ['ppagent', 'pppay', 'Move €1,500', 'The account agent moves €1,500 with that permit, which cannot be used again.'],
+      ['ppas', 'maya', 'Confirm in PayPal', 'PayPal also asks Maya in its own app, then issues a single-use access token for €1,500.'],
+      ['ppagent', 'pppay', 'Move €1,500', 'The account agent moves €1,500 with that access token, which cannot be used again.'],
     ],
     trust: [
       ['pip', 'That the request is genuine', 'Agents could invent a request, or change the amount on the way to Maya.', 'The challenge is signed by PayPal\'s payment service, and Maya sees its contents, not an agent\'s summary.', 'pppay', [2]],
       ['expedia', 'That Maya said yes, not Muse', 'Muse relays the question. If Muse could answer for Maya, a compromised Muse could approve anything.', 'Maya\'s phone signs the answer with the key Google vouched for, and only after Maya\'s fingerprint.', 'phone', [2]],
       ['ppas', 'Maya directly, as well', 'PayPal answers for its customers\' money under its own rules, whatever the agents say.', 'PayPal asks Maya in its own app.', 'maya', [3]],
-      ['pppay', 'That this exact transfer was approved', 'A general permit to move money would let a misled agent move any amount, anywhere.', 'The single-use permit names this transfer and amount, and the payment service checks it has not been used.', 'ppas', [3, 4]],
+      ['pppay', 'That this exact transfer was approved', 'A general access token to move money would let a misled agent move any amount, anywhere.', 'The single-use access token names this transfer and amount, and the payment service checks it has not been used.', 'ppas', [3, 4]],
     ],
     lanes: { api: 'pppay', ledger: 'ppagent', atlas: 'expedia', pip: 'pip', phone: 'phone', asb: 'ppas', maya: 'maya' },
   },
@@ -180,12 +180,12 @@ const SCENES = {
     actors: [['housing', 14, 26], ['scouts', 38, 56], ['attester', 14, 82], ['ohttp', 64, 56], ['airtool', 88, 56]],
     actions: [
       ['housing', 'scouts', 'Budget and dates', 'The housing agent tells the scouts Maya\'s budget and dates, but not Maya\'s name or bank.'],
-      ['scouts', 'attester', 'Anonymous tokens', 'Each scout gets a batch of anonymous tokens by showing its permit chain.'],
+      ['scouts', 'attester', 'Anonymous tokens', 'Each scout gets a batch of anonymous tokens by showing its delegation chain.'],
       ['scouts', 'ohttp', 'Encrypted search', 'Each scout sends its search through a privacy relay, encrypted so the relay cannot read it.'],
       ['ohttp', 'airtool', 'Forwards it', 'The relay forwards it without the scout\'s address. The tool sees a valid token and the search, but not who sent it.'],
     ],
     trust: [
-      ['attester', 'That the scout is part of a real chain', 'Tokens handed to anyone would make the check worthless.', 'It checks the scout\'s permit chain, but learns only how many tokens it issued, not where they are used.', null, [2]],
+      ['attester', 'That the scout is part of a real chain', 'Tokens handed to anyone would make the check worthless.', 'It checks the scout\'s delegation chain, but learns only how many tokens it issued, not where they are used.', null, [2]],
       ['airtool', 'That the searcher is authorized', 'Airbnb wants only permitted agents searching, to limit abuse.', 'An anonymous token shows that some authorized agent searched, without saying which.', 'attester', [2, 3]],
       ['scouts', 'The relay, only to hide their address', 'Without it, Airbnb could link searches to the scout\'s address, and from there to Maya.', 'The search is encrypted to Airbnb, so the relay cannot read it, and the relay hides the address from Airbnb.', 'ohttp', [3]],
     ],
@@ -193,20 +193,20 @@ const SCENES = {
   },
   9: {
     title: '"Stop the housing search"',
-    story: 'Maya finds a flat another way and tells Muse to stop the housing search. The stop has to reach scouts Maya has never heard of, and their permits must stop working.',
+    story: 'Maya finds a flat another way and tells Muse to stop the housing search. The stop has to reach scouts Maya has never heard of, and their tokens must stop working.',
     actors: [['maya', 10, 26], ['google', 10, 76], ['pip', 30, 50], ['expedia', 52, 26], ['housing', 52, 76], ['scouts', 72, 76], ['airas', 91, 26]],
     actions: [
       ['maya', 'pip', 'Stop the search', 'Maya tells Muse to stop the housing search.'],
       ['pip', 'expedia', 'Cancel', 'Muse cancels, and the cancel flows down to the housing agent and every scout.'],
       ['expedia', 'housing', 'Cancel', 'The housing agent and every scout stop, and report back.'],
       ['housing', 'pip', 'Deposit already paid', 'The answer comes back up. Everything stopped, but the €400 deposit was already paid, so a refund is requested.'],
-      ['scouts', 'airas', 'Refused', 'A scout that missed the news asks for a new tool permit, and is refused, because Muse has withdrawn the housing permit.'],
+      ['scouts', 'airas', 'Refused', 'A scout that missed the news asks for a new access token, and is refused, because Muse has withdrawn the housing delegation token.'],
       ['google', 'pip', 'If Maya signs out', 'If Maya signs out of Google instead, Google tells Muse, and the same stop begins.'],
     ],
     trust: [
       ['expedia', 'That the stop came from Muse', 'A forged stop could sabotage Maya\'s move.', 'The cancel is signed within the conversation Muse opened.', 'pip', [1]],
       ['maya', 'That the stop is complete, and what could not be undone', 'A stop that silently misses one scout, or hides a paid deposit, leaves Maya exposed.', 'Every agent answers the cancel, and the least favourable outcome is passed back up.', 'pip', [1]],
-      ['airas', 'That a permit is still valid before honouring it', 'Messages can be missed. Without a check, a scout that never heard the stop could keep going.', 'It checks Muse\'s signed list of withdrawn permits, and refuses if that list is out of date.', 'pip', [2]],
+      ['airas', 'That a delegation token is still valid before honouring it', 'Messages can be missed. Without a check, a scout that never heard the stop could keep going.', 'It checks Muse\'s signed list of withdrawn delegation tokens, and refuses if that list is out of date.', 'pip', [2]],
     ],
     lanes: { maya: 'maya', op: 'google', pip: 'pip', atlas: 'expedia', ha: 'housing', sc: 'scouts', las: 'airas' },
   },
@@ -216,7 +216,7 @@ const SCENES = {
     actors: [['pip', 18, 50], ['ppco', 72, 26], ['ppas', 72, 78]],
     actions: [
       ['pip', 'ppco', 'Finds the real agent', 'Muse finds PayPal\'s genuine agent from PayPal\'s own website.'],
-      ['pip', 'ppas', 'Account access', 'PayPal\'s agent asks for account access, and Muse gets a PayPal permit for it.'],
+      ['pip', 'ppas', 'Account access', 'PayPal\'s agent asks for account access, and Muse gets a PayPal access token for it.'],
       ['ppco', 'pip', 'Offer to stay', 'PayPal\'s agent offers to keep the account open.'],
       ['pip', 'ppco', 'No more contact', 'Muse ends the conversation and records Maya\'s opt-out from further contact. Later offers are refused.'],
     ],
@@ -232,7 +232,7 @@ const SCENES = {
     story: 'Months later, a regulator asks who approved the €1,500 transfer, and whether everyone stayed within what Maya allowed.',
     actors: [['all', 16, 50], ['log', 50, 50], ['reg', 84, 50]],
     actions: [
-      ['all', 'log', 'Record', 'Each party records the signed messages and permits it relied on in a shared evidence log.'],
+      ['all', 'log', 'Record', 'Each party records the signed messages and tokens it relied on in a shared evidence log.'],
       ['log', 'all', 'Receipts', 'The log returns receipts, and independent witnesses confirm it has not been rewritten.'],
       ['reg', 'log', 'Who approved?', 'The regulator asks for the records of the transfer, and gets them with proof they are complete.'],
     ],
@@ -249,10 +249,10 @@ const RENAME = [
   [/Maya's OP/g, 'Google'], [/the OP's app/g, 'Google\'s app'], [/OP's app/g, 'Google\'s app'],
   [/the OP's/g, 'Google\'s'], [/the OP\b/g, 'Google'], [/\bOP\b/g, 'Google'],
   [/Listings MCP server/g, 'Airbnb\'s search tool'], [/[Ll]istings server/g, 'Airbnb\'s search tool'],
-  [/the listings tool/g, 'Airbnb\'s search tool'], [/Listings AS/g, 'Airbnb\'s permit server'],
+  [/the listings tool/g, 'Airbnb\'s search tool'], [/Listings AS/g, 'Airbnb\'s authorization server'],
   [/[Uu]pstream API/g, 'Airbnb\'s data service'],
-  [/\bPip\b/g, 'Muse'], [/AS-P's/g, 'Muse\'s server\'s'], [/AS-P/g, 'Muse\'s server'],
-  [/AS-B/g, 'PayPal\'s permit server'], [/Delegation Attester/g, 'Muse\'s token issuer'],
+  [/\bPip\b/g, 'Muse'], [/AS-P's/g, 'Muse\'s authorization server\'s'], [/AS-P/g, 'Muse\'s authorization server'],
+  [/AS-B/g, 'PayPal\'s authorization server'], [/Delegation Attester/g, 'Muse\'s token issuer'],
   [/\bAtlas's/g, 'Expedia\'s'], [/\bAtlas\b/g, 'Expedia\'s agent'], [/^Ledger's/g, 'The account agent\'s'], [/\bLedger's/g, 'the account agent\'s'], [/\bLedger\b/g, 'PayPal\'s agent'],
   [/[Tt]he payment API's/g, 'PayPal payments\''], [/[Tt]he payment API/g, 'PayPal payments'], [/[Pp]ayment API/g, 'PayPal payments'], [/[Bb]ank services/g, 'PayPal\'s services'],
   [/the bank's own/g, 'PayPal\'s own'], [/(?<!-)the bank's/g, 'PayPal\'s'], [/(?<![-\w])the bank\b/g, 'PayPal'],
@@ -352,17 +352,17 @@ const STATES = {
   ],
   "pip": [
    "Has never used this tool",
-   "Holds a search-only permit for this tool",
+   "Holds a search-only access token for this tool",
    [
     [
-     "Which server issues permits for the tool",
+     "Which server issues access tokens for the tool",
      "The tool's published details",
      "So it asks the right server, not a fake one",
-     "Getting the permit"
+     "Getting the access token"
     ],
     [
-     "A permit for this tool alone, tied to Muse's key",
-     "Airbnb's permit server",
+     "An access token for this tool alone, tied to Muse's key",
+     "Airbnb's authorization server",
      "To call the tool, and nothing else",
      "Each search"
     ],
@@ -379,8 +379,8 @@ const STATES = {
    "Has served listings to Muse",
    [
     [
-     "That the caller is Muse, with a valid permit",
-     "The permit, and a fresh proof from Muse's key",
+     "That the caller is Muse, with a valid access token",
+     "The access token, and a fresh proof from Muse's key",
      "To serve only authorized callers",
      "Each call"
     ]
@@ -388,29 +388,29 @@ const STATES = {
   ],
   "airas": [
    "Has no account for Muse",
-   "Knows Muse's keys from its web address, and issued a permit",
+   "Knows Muse's keys from its web address, and issued an access token",
    [
     [
      "Who Muse is: its keys and return addresses",
      "Muse's own web address",
-     "To know who will hold the permit, without an account",
-     "Every permit for Muse"
+     "To know who will hold the access token, without an account",
+     "Every access token for Muse"
     ],
     [
      "That Maya approved search access",
      "Maya, on its own page",
      "To issue only what Maya allowed",
-     "This permit"
+     "This access token"
     ]
    ]
   ],
   "airup": [
    "Not involved",
-   "Has answered the tool, which used its own permit",
+   "Has answered the tool, which used its own token",
    [
     [
      "That the request comes from Airbnb's search tool",
-     "The tool's own permit",
+     "The tool's own access token",
      "To answer only Airbnb's own services",
      "Each request"
     ]
@@ -455,7 +455,7 @@ const STATES = {
     [
      "Nothing yet about whom the agent acts for",
      "No one, by design",
-     "Permission comes separately, from Maya's chain of permits",
+     "Permission comes separately, from Maya's chain of delegation tokens",
      "Steps 5 and 6"
     ]
    ]
@@ -463,7 +463,7 @@ const STATES = {
  },
  "4": {
   "pip": [
-   "Holds Maya's permit, and has not met Expedia",
+   "Holds Maya's access token, and has not met Expedia",
    "In a live conversation with Expedia's agent",
    [
     [
@@ -488,7 +488,7 @@ const STATES = {
   ],
   "expedia": [
    "Has a badge, but no task",
-   "Has the task, and the permits Muse offered",
+   "Has the task, and the delegation tokens Muse offered",
    [
     [
      "That the request came from Muse, unchanged",
@@ -497,7 +497,7 @@ const STATES = {
      "Now"
     ],
     [
-     "The task, and the permits for it",
+     "The task, and the delegation tokens for it",
      "Muse",
      "To act for Maya within them",
      "Steps 5 to 7"
@@ -508,12 +508,12 @@ const STATES = {
  "5": {
   "pipas": [
    "Has nothing for other companies yet",
-   "Has signed the root permit, and need not be asked again",
+   "Has signed the root delegation token, and need not be asked again",
    [
     [
      "That Muse holds Maya's €5,000 limit",
      "Muse's own records",
-     "To sign a root permit that other companies can check",
+     "To sign a root delegation token that other companies can check",
      "Every later check of the chain"
     ]
    ]
@@ -523,8 +523,8 @@ const STATES = {
    "Holds the root, and has delegated housing, up to €1,000",
    [
     [
-     "A root permit that others can check",
-     "Muse's server",
+     "A root delegation token that others can check",
+     "Muse's authorization server",
      "To start a chain other companies can verify",
      "Every delegation"
     ],
@@ -559,14 +559,14 @@ const STATES = {
    "Holds a checked chain: a deposit, up to €400",
    [
     [
-     "A chain back to Muse's server, each link smaller",
+     "A chain back to Muse's authorization server, each link smaller",
      "Muse and Expedia's agent",
      "To act within limits anyone can check",
      "Paying the deposit"
     ],
     [
      "Maya, only as a code name",
-     "The root permit",
+     "The root delegation token",
      "So it cannot learn or reveal who Maya is",
      "Throughout"
     ]
@@ -574,7 +574,7 @@ const STATES = {
   ],
   "scouts": [
    "No authority",
-   "Each can search, with a short-lived tool permit",
+   "Each can search, with a short-lived access token for the tool",
    [
     [
      "A search-only link",
@@ -583,8 +583,8 @@ const STATES = {
      "Searching"
     ],
     [
-     "A short-lived tool permit, tied to its own key",
-     "Airbnb's permit server",
+     "A short-lived access token for the tool, tied to its own key",
+     "Airbnb's authorization server",
      "To call the search tool",
      "Each search, for a few minutes"
     ]
@@ -592,13 +592,13 @@ const STATES = {
   ],
   "airas": [
    "Knows nothing of the chain",
-   "Has checked the chain, and issued the scouts' permits",
+   "Has checked the chain, and issued the scouts' access tokens",
    [
     [
      "That each scout holds a valid chain, narrowing at every link",
      "The chain, and the scout's proof",
-     "To issue permits only within Maya's limits",
-     "Each new permit"
+     "To issue access tokens only within Maya's limits",
+     "Each new access token"
     ],
     [
      "Where to check whether a link is withdrawn",
@@ -616,14 +616,14 @@ const STATES = {
    [
     [
      "That Expedia's agent may close the account, up to €2,000",
-     "Muse's server",
+     "Muse's authorization server",
      "To limit Expedia to exactly this job",
      "Steps 6 and 7"
     ]
    ]
   ],
   "pipas": [
-   "Has signed the root permit",
+   "Has signed the root delegation token",
    "Has turned the hand-off into a grant for PayPal",
    [
     [
@@ -636,17 +636,17 @@ const STATES = {
   ],
   "expedia": [
    "No authority at PayPal",
-   "Holds a PayPal permit, tied to its key",
+   "Holds a PayPal access token, tied to its key",
    [
     [
-     "A grant for PayPal, signed by Muse's server",
-     "Muse's server",
-     "To ask PayPal for a permit",
+     "A grant for PayPal, signed by Muse's authorization server",
+     "Muse's authorization server",
+     "To ask PayPal for an access token",
      "Once, now"
     ],
     [
-     "A PayPal permit naming Maya as PayPal knows Maya",
-     "PayPal's permit server",
+     "A PayPal access token naming Maya as PayPal knows Maya",
+     "PayPal's authorization server",
      "To act at PayPal, up to €2,000",
      "Steps 6 and 7"
     ]
@@ -654,13 +654,13 @@ const STATES = {
   ],
   "ppas": [
    "Knows Maya, but not Muse or Expedia",
-   "Has issued a PayPal permit for the closure",
+   "Has issued a PayPal access token for the closure",
    [
     [
-     "That Muse's server vouches for Maya, and who is acting",
+     "That Muse's authorization server vouches for Maya, and who is acting",
      "The grant, under the key PayPal trusts by agreement",
      "To decide under its own rules",
-     "Issuing the permit"
+     "Issuing the access token"
     ],
     [
      "Which of its customers this is",
@@ -740,7 +740,7 @@ const STATES = {
   ],
   "expedia": [
    "Holds the closing terms",
-   "Has proof Maya approved, and the single-use permit",
+   "Has proof Maya approved, and the single-use access token",
    [
     [
      "That Maya approved €1,500",
@@ -749,8 +749,8 @@ const STATES = {
      "Answering PayPal's agent"
     ],
     [
-     "A single-use permit for €1,500",
-     "PayPal's permit server",
+     "A single-use access token for €1,500",
+     "PayPal's authorization server",
      "To give PayPal's agent exactly this approval",
      "Once"
     ]
@@ -770,25 +770,25 @@ const STATES = {
   ],
   "pppay": [
    "Holds Maya's balance",
-   "Has moved €1,500, and marked the permit used",
+   "Has moved €1,500, and marked the access token used",
    [
     [
      "That this exact transfer is approved",
-     "The single-use permit",
+     "The single-use access token",
      "To move only approved money, and only once",
      "This transfer"
     ]
    ]
   ],
   "ppas": [
-   "Has issued the closure permit",
-   "Has issued a single-use permit for €1,500",
+   "Has issued the access token for the closure",
+   "Has issued a single-use access token for €1,500",
    [
     [
      "That Maya confirmed €1,500",
      "Maya, in PayPal's own app",
      "To approve under PayPal's own rules",
-     "This permit"
+     "This access token"
     ]
    ]
   ]
@@ -807,7 +807,7 @@ const STATES = {
    ]
   ],
   "scouts": [
-   "Hold search permits",
+   "Hold search-only delegation tokens",
    "Have searched, unlinked to Maya",
    [
     [
@@ -887,8 +887,8 @@ const STATES = {
    ]
   ],
   "pip": [
-   "The housing permit is active",
-   "Has stopped the search, and withdrawn the permit",
+   "The housing delegation token is active",
+   "Has stopped the search, and withdrawn the delegation token",
    [
     [
      "What each agent did, and what could not be undone",
@@ -897,7 +897,7 @@ const STATES = {
      "Now"
     ],
     [
-     "That the housing permit is withdrawn",
+     "That the housing delegation token is withdrawn",
      "Its own published list",
      "So no agent can use it again",
      "Every later check"
@@ -930,7 +930,7 @@ const STATES = {
   ],
   "scouts": [
    "Searching",
-   "Stopped. Their permits no longer work.",
+   "Stopped. Their tokens no longer work.",
    [
     [
      "That the search is cancelled",
@@ -947,7 +947,7 @@ const STATES = {
     [
      "That the housing link is withdrawn",
      "Muse's signed status list",
-     "To refuse new permits from that chain",
+     "To refuse new access tokens from that chain",
      "Every later request"
     ]
    ]
@@ -986,7 +986,7 @@ const STATES = {
   ],
   "ppas": [
    "Knows Maya's account",
-   "Has issued Muse a PayPal permit",
+   "Has issued Muse a PayPal access token",
    [
     [
      "That Muse may see the closed account",
@@ -1040,14 +1040,14 @@ const STATES = {
 // How the world looks when each step starts, and when it ends
 const BOOKENDS = {
   1: ['Maya wants help with the move. Muse knows nothing about Maya, and can do nothing for Maya.', 'Muse knows it is Maya, and has recorded in its own system that Maya allows up to €5,000. Maya\'s phone can sign approvals that only Maya can make.'],
-  2: ['Muse has never used Airbnb\'s search tool, and has no account there.', 'Muse holds a permit that works only for searching, only at this tool, and has listings it treats as information.'],
+  2: ['Muse has never used Airbnb\'s search tool, and has no account there.', 'Muse holds an access token that works only for searching, only at this tool, and has listings it treats as information.'],
   3: ['Expedia\'s agent is running, but nobody can tell it apart from an impostor.', 'Expedia\'s agent holds a badge tied to its own key, so any service can check which software is calling.'],
-  4: ['Muse holds Maya\'s permit, but has never spoken to Expedia\'s agent.', 'Muse and Expedia\'s agent are in a live conversation for the move, each sure of the other end.'],
-  5: ['Expedia\'s agent has the task, but no agent below it has any authority.', 'A chain of shrinking permits runs from Muse to eight scouts, each able to search and nothing more.'],
-  6: ['PayPal knows Maya, but has never dealt with Muse or Expedia.', 'Expedia\'s agent holds a PayPal permit for the closure, and both sides have agreed the terms.'],
+  4: ['Muse holds Maya\'s access token, but has never spoken to Expedia\'s agent.', 'Muse and Expedia\'s agent are in a live conversation for the move, each sure of the other end.'],
+  5: ['Expedia\'s agent has the task, but no agent below it has any authority.', 'A chain of shrinking delegation tokens runs from Muse to eight scouts, each able to search and nothing more.'],
+  6: ['PayPal knows Maya, but has never dealt with Muse or Expedia.', 'Expedia\'s agent holds a PayPal access token for the closure, and both sides have agreed the terms.'],
   7: ['PayPal wants to move €1,520, and nobody has approved it.', 'Maya approved €1,500, PayPal moved exactly that, and the account is closed.'],
   8: ['The scouts need to search, and the housing agent knows who Maya is.', 'The scouts have searched, and no one in the search learned that it was for Maya.'],
-  9: ['The housing search is running, with eight scouts holding live permits.', 'Every agent has stopped, the housing permit no longer works, and Maya knows a refund is due.'],
+  9: ['The housing search is running, with eight scouts holding live tokens.', 'Every agent has stopped, the housing delegation token no longer works, and Maya knows a refund is due.'],
   10: ['The account is closed, and PayPal would like Maya back.', 'Maya\'s opt-out is on record, and further offers are refused.'],
   11: ['Every party keeps its own records, and could change them.', 'The regulator can check who approved what, from records no single party could alter.'],
 };
@@ -1086,9 +1086,9 @@ const HUB = {
     ['Proof that both ends are live', 'Each session makes its own handshake, if any', 'Both ends sign the other\'s fresh value inside the dialog', 'c'],
   ],
   5: [
-    ['The link between hops', 'Kept in each middle agent\'s memory', 'Each dialog names its parent, and each permit names the dialog it was given in', 'c'],
-    ['A loop of delegations', 'Visible only in the permit chain', 'Also visible in the dialog lineage, so an agent that appears twice is refused', 'c'],
-    ['If Expedia\'s agent fails', 'Every session it holds is lost, and the scouts run until their permits expire', 'Another agent can take over as controller, keeping the same dialog', 'c'],
+    ['The link between hops', 'Kept in each middle agent\'s memory', 'Each dialog names its parent, and each delegation token names the dialog it was given in', 'c'],
+    ['A loop of delegations', 'Visible only in the delegation chain', 'Also visible in the dialog lineage, so an agent that appears twice is refused', 'c'],
+    ['If Expedia\'s agent fails', 'Every session it holds is lost, and the scouts run until their tokens expire', 'Another agent can take over as controller, keeping the same dialog', 'c'],
   ],
   6: [
     ['Keeping PayPal out of the housing branch', 'Natural, because every session is separate', 'Expedia\'s agent keeps the bank dialog\'s parent link to itself', 'e'],
@@ -1118,14 +1118,17 @@ const REAL = {
   google: ['Google signs people in to other apps with OpenID Connect, as in step 1.', 'Vouching for a key on Maya\'s phone, so others can check Maya\'s approvals, is not something Google offers today.', [
     ['OpenID Connect at Google', 'https://developers.google.com/identity/openid-connect/openid-connect'],
     ['Discovery document', 'https://accounts.google.com/.well-known/openid-configuration']]],
-  pip: ['Muse is Meta\'s personal AI agent, launched in September 2026. It runs in a dedicated virtual machine, and a permissions layer called Sentinel decides what it may reach.', 'Muse does not use these specifications today. Its server signing permits that other companies check is what the walkthrough adds.', [
+  pip: ['Muse is Meta\'s personal AI agent, launched in September 2026. It runs in a dedicated virtual machine, and a permissions layer called Sentinel decides what it may reach.', 'Muse does not use these specifications today. Its server signing tokens that other companies check is what the walkthrough adds.', [
     ['Introducing Muse', 'https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/']]],
   expedia: ['Expedia Group offers developer APIs, an MCP server for its developer documentation, and has announced an MCP server for partners\' AI agents.', 'Expedia\'s trip agent, housing agent and scouts are illustrative.', [
     ['AI solutions at Expedia Group', 'https://developers.expediagroup.com/docs/ai-solutions']]],
-  airbnb: ['Airbnb has no public API or MCP server for AI agents. Its Partner API is open by invitation to property-management and channel-manager companies.', 'The search tool and its permit server show how a listings tool would work with these specifications.', [
+  airbnb: ['Airbnb has no public API or MCP server for AI agents. Its Partner API is open by invitation to property-management and channel-manager companies.', 'The search tool and its authorization server show how a listings tool would work with these specifications.', [
     ['Airbnb partners', 'https://www.airbnb.com/partner'],
     ['Airbnb API terms', 'https://www.airbnb.com/terms/api']]],
-  paypal: ['PayPal runs an official MCP server for AI agents, and its REST APIs use OAuth 2.0.', 'Here PayPal plays Maya\'s bank. Closing an account through agent-to-agent dialogs, and accepting a grant from Muse\'s server, are illustrative.', [
+  paypal: ['PayPal runs an official MCP server for AI agents, and its REST APIs use OAuth 2.0.', 'Here PayPal plays Maya\'s bank. Closing an account through agent-to-agent dialogs, and accepting a grant from Muse\'s authorization server, are illustrative.', [
     ['PayPal MCP server', 'https://developer.paypal.com/ai-tools/mcp-server'],
     ['PayPal REST authentication', 'https://developer.paypal.com/api/rest/authentication/']]],
 };
+
+// Actors that do not exist today as shown. Each gets a small "Illustrative" tag.
+const ILLUSTRATIVE = new Set(['pipas', 'attester', 'expedia', 'expplat', 'housing', 'scouts', 'airtool', 'airas', 'airup', 'ppagent', 'ppco']);

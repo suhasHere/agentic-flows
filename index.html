@@ -202,6 +202,11 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .real .rl a { font-size: 12px; font-weight: 600; color: var(--cisco-text); text-decoration: none; padding: 2px 9px; border-radius: 999px; background: var(--cisco-bg); border: 1px solid rgba(4,159,217,.3); }
 .real .rl a:hover, .real .rl a:focus-visible { text-decoration: underline; outline: none; }
 .bas { display: grid; gap: 10px; }
+.ill { display: inline-block; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); background: var(--panel); vertical-align: 1px; }
+.actor .ill { position: absolute; top: -9px; left: 10px; }
+.seq .head .ill { display: table; margin: 3px auto 0; }
+.terms { margin-top: 10px; padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; color: var(--muted); }
+.terms b { color: var(--text); font-weight: 600; margin-right: 4px; }
 .deep .bas { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
 .bahd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 18px; }
 .bahd h4 { margin: 0 !important; }
@@ -446,6 +451,14 @@ footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: cen
     <div><i style="background:var(--l3)">3</i><b>How trust is established</b>The call flow, the standards, and the messages</div>
   </section>
 
+  <section class="glass terms" aria-label="Terms">
+    <span><b>Authorization server</b> issues tokens (OAuth 2.0)</span>
+    <span><b>Resource server</b> a tool or API that accepts them</span>
+    <span><b>Access token</b> a limited permission, usable only with its holder's key</span>
+    <span><b>Delegation token</b> one link in a chain that narrows authority at each hop</span>
+    <span><em class="ill">Illustrative</em> the company does not offer this service today</span>
+  </section>
+
   <nav class="steps" id="steps" aria-label="Steps"></nav>
 
   <main class="glass viewer" id="viewer">
@@ -540,7 +553,7 @@ function placeActors(sc) {
       el = document.createElement('div');
       el.className = 'actor enter'; el.dataset.id = id;
       el.style.setProperty('--ac', orgVar(id));
-      el.innerHTML = `<div class="badges"></div><div class="ic">${icon(ic)}</div><div class="nm">${esc(name)}</div><div class="rl">${esc(role)}</div><div class="stt"></div>`;
+      el.innerHTML = `<div class="badges"></div>${ILLUSTRATIVE.has(id) ? '<span class="ill" title="This company does not offer this service today">Illustrative</span>' : ''}<div class="ic">${icon(ic)}</div><div class="nm">${esc(name)}</div><div class="rl">${esc(role)}</div><div class="stt"></div>`;
       el.style.left = x + '%'; el.style.top = y + '%';
       nodesEl.appendChild(el); nodes[id] = el;
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter')));
@@ -673,7 +686,7 @@ function storyHTML() {
   const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
   const kick = `<div class="kick" style="--lc:var(${lc})"><i></i>Layer ${layer} · ${lname}</div>`;
   if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
-    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>${realHTML()}${baHTML()}`;
+    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}${ILLUSTRATIVE.has(id) ? ' <em class="ill">Illustrative</em>' : ''}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>${realHTML()}${baHTML()}`;
   if (layer === 1) return `${kick}<h3>What each one does</h3>
     <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
     ${baHTML()}`;
@@ -779,7 +792,7 @@ function seq(n) {
   const heads = f.p.map(([k, name]) => {
     const id = sc.lanes[k];
     const nm = id ? ACTORS[id][0] : name, spec = id ? ACTORS[id][4] : '';
-    return `<div class="head" style="--ac:${id ? orgVar(id) : 'var(--line)'}">${esc(nm)}${spec && spec !== nm ? `<small>${esc(spec)} in the spec</small>` : ''}</div>`;
+    return `<div class="head" style="--ac:${id ? orgVar(id) : 'var(--line)'}">${esc(nm)}${spec && spec !== nm ? `<small>${esc(spec)} in the spec</small>` : ''}${id && ILLUSTRATIVE.has(id) ? '<em class="ill">Illustrative</em>' : ''}</div>`;
   }).join('');
   const SUM = {
     x: ['message crosses organizations, and needs a standard', 'messages cross organizations, and need a standard'],
