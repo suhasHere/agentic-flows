@@ -38,6 +38,26 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
 .pl { position: absolute; transform: translate(-50%, -50%); z-index: 3; display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 165px; padding: 3px 9px 3px 3px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--edge); box-shadow: var(--shadow); font-size: 11.5px; font-weight: 600; line-height: 1.25; color: var(--text); text-decoration: none; transition: box-shadow .2s; }
 .pl .s { flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: var(--arrow); color: var(--panel); font-size: 10.5px; font-weight: 700; }
 .pl:hover, .pl:focus-visible, .pl.hi { box-shadow: 0 0 0 2px var(--arrow), var(--shadow-hi); outline: none; }
+.picsteps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.picsteps button { font: inherit; font-size: 12px; font-weight: 700; min-width: 30px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--edge); background: var(--chip); color: var(--text); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.picsteps button:hover, .picsteps button:focus-visible { border-color: var(--arrow); outline: none; }
+.picsteps button[aria-pressed="true"] { background: var(--arrow); border-color: var(--arrow); color: var(--panel); }
+.picsteps .play { margin-left: 6px; }
+.piccap { margin-top: 8px; min-height: 40px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.piccap b { color: var(--text); }
+.piccap a { color: var(--cisco-text); font-weight: 600; white-space: nowrap; }
+.piccap.in { animation: capin .35s ease both; }
+@keyframes capin { from { opacity: 0; transform: translateY(4px); } }
+.pic .zone, .pn { transition: opacity .4s, filter .4s; }
+.pic.sel .zone { opacity: .45; }
+.pic.sel .pn:not(.on) { opacity: .22; filter: grayscale(.7); }
+.pic.sel path.ar:not(.on), .pic.sel .pl:not(.on) { display: none; }
+.pic.sel path.ar.on { stroke-dasharray: 1; animation: arin .6s ease both; animation-delay: calc(var(--k) * .3s); }
+.pic.sel .pl.on { animation: plin .35s ease both; animation-delay: calc(var(--k) * .3s + .4s); }
+.pic.sel .pn.x.on { animation: plin .35s ease both; }
+@keyframes arin { from { stroke-dashoffset: 1; opacity: 0; } 20% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes plin { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+@media (prefers-reduced-motion: reduce) { .pic.sel path.ar.on, .pic.sel .pl.on, .pic.sel .pn.x.on, .piccap.in { animation: none; } }
 .ovd { margin-top: 14px; padding: 0; overflow: hidden; }
 .ovd > summary { list-style: none; cursor: pointer; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .ovd > summary::-webkit-details-marker { display: none; }
@@ -70,9 +90,11 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
 
   <section class="glass picwrap" aria-label="Every party, and what each wants from the next">
     <div class="pichd">
-      <div><h2>Who wants what from whom</h2><p>Each arrow is what one party wants from the party it calls. The number is the step where it happens, so click an arrow to see that step.</p></div>
+      <div><h2>Who wants what from whom</h2><p>Each arrow is what one party wants from the party it calls. The number is the step where it happens. Pick a step to see only its arrows, or click an arrow to open that step.</p></div>
       <div class="pickey" id="pickey"></div>
     </div>
+    <div class="picsteps" id="picsteps" role="group" aria-label="Show one step"></div>
+    <div class="piccap" id="piccap" aria-live="polite"></div>
     <div class="picscroll"><div class="pic" id="pic">
       <svg aria-hidden="true"><defs><marker id="pah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--arrow)"/></marker></defs><g id="pzones"></g><g id="parrows"></g></svg>
       <div id="pnodes"></div><div id="plabels"></div>
@@ -99,11 +121,9 @@ const W = 1280, H = 880, pic = $('pic');
 const orgsInPic = [...new Set(PICTURE.nodes.map(([id]) => ACTORS[id][2]))].filter(o => o !== 'indep');
 $('pickey').innerHTML = orgsInPic.map(o => `<span><i style="background:var(${ORGS[o][1]})"></i>${esc(ORGS[o][0])}</span>`).join('') + '<span><em class="ill">Illustrative</em> not offered today</span>';
 
-// nodes
-$('pnodes').innerHTML = PICTURE.nodes.map(([id, x, y]) => {
-  const [name, , , ic] = ACTORS[id];
-  return `<div class="pn" data-id="${id}" style="left:${x / W * 100}%;top:${y / H * 100}%;--ac:${orgVar(id)}">${ILLUSTRATIVE.has(id) ? '<em class="ill">Illustrative</em>' : ''}<span class="ic">${icon(ic)}</span><b>${esc(name)}</b></div>`;
-}).join('');
+let sel = 0;   // the selected step, 0 for every arrow
+const visNodes = () => [...PICTURE.nodes, ...((PICTURE.only[sel] || {}).nodes || [])];
+const visArrows = () => sel ? [...PICTURE.arrows.filter(a => a[3] === sel), ...((PICTURE.only[sel] || {}).arrows || [])] : PICTURE.arrows;
 
 function box(id) {
   const el = pic.querySelector(`.pn[data-id="${id}"]`);
@@ -114,9 +134,16 @@ function edge(b, tx, ty) {
   return [b.cx + dx * t, b.cy + dy * t];
 }
 function draw() {
+  const arrows = visArrows(), on = new Set(arrows.flatMap(([a, b]) => [a, b]));
+  pic.classList.toggle('sel', !!sel);
+  // nodes, with the ones the selected step involves lit
+  $('pnodes').innerHTML = visNodes().map(([id, x, y]) => {
+    const [name, , , ic] = ACTORS[id], extra = !PICTURE.nodes.some(m => m[0] === id);
+    return `<div class="pn${extra ? ' x' : ''}${on.has(id) ? ' on' : ''}" data-id="${id}" style="left:${x / W * 100}%;top:${y / H * 100}%;--ac:${orgVar(id)}">${ILLUSTRATIVE.has(id) ? '<em class="ill">Illustrative</em>' : ''}<span class="ic">${icon(ic)}</span><b>${esc(name)}</b></div>`;
+  }).join('');
   // zones, one per organization, split where its parties sit far apart
   const by = {};
-  for (const [id, x, y] of PICTURE.nodes) {
+  for (const [id, x, y] of visNodes()) {
     const o = ACTORS[id][2]; if (o === 'indep') continue;
     const gs = by[o] = by[o] || [], near = gs.filter(g => g.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 400));
     by[o] = [...gs.filter(g => !near.includes(g)), [[x, y, box(id)], ...near.flat()]];
@@ -129,17 +156,45 @@ function draw() {
   })).join('');
   // arrows, with what the caller wants at the middle
   let paths = '', labels = '';
-  PICTURE.arrows.forEach(([a, b, want, n], i) => {
-    const A = box(a), B = box(b);
+  arrows.forEach(([a, b, want, n], i) => {
+    const A = box(a), B = box(b), c = sel ? ` on" style="--k:${i}` : '';
     const [x0, y0] = edge(A, B.cx, B.cy), [x2, y2] = edge(B, A.cx, A.cy);
-    paths += `<path class="ar" data-i="${i}" d="M${x0} ${y0} L${x2} ${y2}" marker-end="url(#pah)"/>`;
-    labels += `<a class="pl" data-i="${i}" href="steps.html#${n}-1" style="left:${(x0 + x2) / 2}px;top:${(y0 + y2) / 2}px" title="Step ${n}: ${esc(SCENES[n].title)}"><span class="s">${n}</span>${esc(want)}</a>`;
+    paths += `<path class="ar${c}" data-i="${i}" pathLength="1" d="M${x0} ${y0} L${x2} ${y2}" marker-end="url(#pah)"/>`;
+    labels += `<a class="pl${sel ? ' on' : ''}" data-i="${i}" href="steps.html#${n}-1" style="left:${(x0 + x2) / 2}px;top:${(y0 + y2) / 2}px;--k:${i}" title="Step ${n}: ${esc(SCENES[n].title)}"><span class="s">${n}</span>${esc(want)}</a>`;
   });
   $('parrows').innerHTML = paths; $('plabels').innerHTML = labels;
 }
 draw();
 new ResizeObserver(draw).observe(pic);
 if (document.fonts) document.fonts.ready.then(draw);
+// step chips: pick a step to see only its arrows, or play through all eleven
+const ALL_HELP = 'Showing every arrow. Pick a step to see only the arrows it adds, drawn in order.';
+$('picsteps').innerHTML = '<button type="button" data-s="0">All</button>' + Object.keys(SCENES).map(n => `<button type="button" data-s="${n}" title="${esc(SCENES[n].title)}">${n}</button>`).join('') + '<button type="button" class="play" id="play" aria-pressed="false">▶ Play</button>';
+function select(n) {
+  sel = n; draw();
+  $('picsteps').querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === n)));
+  const cap = $('piccap');
+  cap.innerHTML = n ? `<b>Step ${n} · ${esc(SCENES[n].title)}.</b> ${esc(STORY[n])} <a href="steps.html#${n}-0">Open step ${n} →</a>` : esc(ALL_HELP);
+  cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+  try { history.replaceState(null, '', n ? `#step-${n}` : location.pathname); } catch (e) {}
+}
+let playT = null;
+function stopPlay() { clearInterval(playT); playT = null; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = '▶ Play'; }
+$('picsteps').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'play') {
+    if (playT) return stopPlay();
+    $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = '❚❚ Pause';
+    const last = Object.keys(SCENES).length;
+    select(sel && sel < last ? sel + 1 : 1);
+    playT = setInterval(() => sel < last ? select(sel + 1) : (stopPlay(), select(0)), 4200);
+    return;
+  }
+  stopPlay(); select(+b.dataset.s);
+});
+const m = /^#step-(\d+)$/.exec(location.hash);
+select(m && SCENES[m[1]] ? +m[1] : 0);
+
 pic.addEventListener('mouseover', e => {
   const l = e.target.closest('.pl');
   pic.querySelectorAll('.hi').forEach(x => x.classList.remove('hi'));

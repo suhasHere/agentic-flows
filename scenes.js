@@ -1200,4 +1200,24 @@ const PICTURE = {
     ['ppco', 'pip', 'Keep Maya as a customer', 10],
     ['reg', 'log', 'Who approved the transfer?', 11],
   ],
+  // drawn only when that step is selected: steps whose arrows the full picture leaves out
+  only: {
+    3: {
+      nodes: [['expplat', 640, 560]],
+      arrows: [
+        ['expedia', 'expplat', 'A badge that names my software', 3],
+        ['expedia', 'ppagent', 'Check my badge on every call', 3],
+      ],
+    },
+    9: {
+      arrows: [
+        ['maya', 'pip', 'Stop the housing search', 9],
+        ['google', 'pip', 'End Maya\'s session, Maya signed out', 9],
+        ['pip', 'expedia', 'Cancel the housing branch', 9],
+        ['expedia', 'housing', 'Stop, and report what was done', 9],
+        ['housing', 'scouts', 'Stop now', 9],
+        ['scouts', 'airas', 'Another access token (refused)', 9],
+      ],
+    },
+  },
 };
