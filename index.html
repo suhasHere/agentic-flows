@@ -193,6 +193,14 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .hubc .c { background: var(--ok-bg); } .hubc .c b { color: var(--ok-text); }
 .deep .hub > div.hubr { display: grid; grid-template-columns: 260px 1fr; gap: 12px; align-items: start; }
 .deep .hubw { margin: 0; }
+.reals { display: grid; gap: 10px; margin-top: 8px; }
+.real { padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--edge); border-left: 3px solid var(--ac); }
+.real .rn { font-size: 13px; font-weight: 700; color: var(--ac); margin-bottom: 4px; }
+.real p { margin: 0 0 6px; font-size: 12.5px; }
+.real p b { display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.real .rl { display: flex; flex-wrap: wrap; gap: 6px; }
+.real .rl a { font-size: 12px; font-weight: 600; color: var(--cisco-text); text-decoration: none; padding: 2px 9px; border-radius: 999px; background: var(--cisco-bg); border: 1px solid rgba(4,159,217,.3); }
+.real .rl a:hover, .real .rl a:focus-visible { text-decoration: underline; outline: none; }
 .bas { display: grid; gap: 10px; }
 .deep .bas { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
 .bahd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 18px; }
@@ -652,12 +660,20 @@ function hubHTML() {
     ${rows.map(([what, hub, car, k]) => `<div class="hubr"><div class="hubw">${esc(what)}${k === 'e' ? '<span class="hubk e">Either works</span>' : '<span class="hubk">Carried does better</span>'}</div>
       <div class="hubc"><div class="h"><b>With a hub</b>${esc(hub)}</div><div class="c"><b>Carried in the dialog</b>${esc(car)}</div></div></div>`).join('')}</div>`;
 }
+// what each company in this step offers today, with links to the real service
+function realHTML() {
+  const orgs = [...new Set(SCENES[step].actors.map(([id]) => ACTORS[id][2]))].filter(o => REAL[o]);
+  if (!orgs.length) return '';
+  return `<h4>In the real world</h4><div class="reals">${orgs.map(o => { const [has, adds, links] = REAL[o]; return `<div class="real" style="--ac:var(${ORGS[o][1]})">
+    <div class="rn">${esc(ORGS[o][0])}</div><p><b>Today</b>${esc(has)}</p><p><b>Added here</b>${esc(adds)}</p>
+    <div class="rl">${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`; }).join('')}</div>`;
+}
 // story panel for each layer
 function storyHTML() {
   const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
   const kick = `<div class="kick" style="--lc:var(${lc})"><i></i>Layer ${layer} · ${lname}</div>`;
   if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
-    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>${baHTML()}`;
+    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>${realHTML()}${baHTML()}`;
   if (layer === 1) return `${kick}<h3>What each one does</h3>
     <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
     ${baHTML()}`;

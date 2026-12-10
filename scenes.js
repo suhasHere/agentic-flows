@@ -1112,3 +1112,20 @@ const HUB = {
     ['What the regulator gets', 'One log per session per company, joined by each hub', 'One hash-chained history per dialog, linked to its children', 'c'],
   ],
 };
+
+// What each company offers today, for the "In the real world" box: [what exists, what this walkthrough adds, links]
+const REAL = {
+  google: ['Google signs people in to other apps with OpenID Connect, as in step 1.', 'Vouching for a key on Maya\'s phone, so others can check Maya\'s approvals, is not something Google offers today.', [
+    ['OpenID Connect at Google', 'https://developers.google.com/identity/openid-connect/openid-connect'],
+    ['Discovery document', 'https://accounts.google.com/.well-known/openid-configuration']]],
+  pip: ['Muse is Meta\'s personal AI agent, launched in September 2026. It runs in a dedicated virtual machine, and a permissions layer called Sentinel decides what it may reach.', 'Muse does not use these specifications today. Its server signing permits that other companies check is what the walkthrough adds.', [
+    ['Introducing Muse', 'https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/']]],
+  expedia: ['Expedia Group offers developer APIs, an MCP server for its developer documentation, and has announced an MCP server for partners\' AI agents.', 'Expedia\'s trip agent, housing agent and scouts are illustrative.', [
+    ['AI solutions at Expedia Group', 'https://developers.expediagroup.com/docs/ai-solutions']]],
+  airbnb: ['Airbnb has no public API or MCP server for AI agents. Its Partner API is open by invitation to property-management and channel-manager companies.', 'The search tool and its permit server show how a listings tool would work with these specifications.', [
+    ['Airbnb partners', 'https://www.airbnb.com/partner'],
+    ['Airbnb API terms', 'https://www.airbnb.com/terms/api']]],
+  paypal: ['PayPal runs an official MCP server for AI agents, and its REST APIs use OAuth 2.0.', 'Here PayPal plays Maya\'s bank. Closing an account through agent-to-agent dialogs, and accepting a grant from Muse\'s server, are illustrative.', [
+    ['PayPal MCP server', 'https://developer.paypal.com/ai-tools/mcp-server'],
+    ['PayPal REST authentication', 'https://developer.paypal.com/api/rest/authentication/']]],
+};
