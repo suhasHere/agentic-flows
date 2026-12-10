@@ -9,6 +9,9 @@ How trust flows when AI agents act for a person across organizations, shown laye
 
 Live at https://suhashere.github.io/agentic-flows/
 
-`data.js` holds the standards, call flows and message examples, copied from the [Agentic Standards Map](https://suhashere.github.io/agentic-standards/). `scenes.js` holds the real-world view of each step.
+- `index.html` is the overview: one picture of every party and what each wants from the next, with the details in a collapsible panel.
+- `steps.html` is the walkthrough, step by step and layer by layer. Links such as `#7-2` open step 7, layer 2.
+
+`style.css` and `common.js` are shared by both pages. `data.js` holds the standards, call flows and message examples, copied from the [Agentic Standards Map](https://suhashere.github.io/agentic-standards/). `scenes.js` holds the real-world view of each step.
 
 Company names are illustrative. Muse is Meta's agent, shown as it could work with these specifications, not as it works today. They make the roles concrete, and do not imply that any of these companies supports these specifications.

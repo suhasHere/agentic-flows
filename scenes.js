@@ -1172,3 +1172,32 @@ const OVERVIEW = {
   log: ['Transparency log, with witnesses', 'Keeps every signed record, in an order nobody can rewrite', ''],
   reg: ['Regulator', 'Checks, months later, who approved what', ''],
 };
+
+// The overview picture: every main party, and an arrow for what each one wants from the party it calls.
+// nodes: [actor, x, y] in a 1280 × 880 canvas. arrows: [from, to, what it wants, step where it happens]
+const PICTURE = {
+  nodes: [
+    ['google', 90, 250], ['ppco', 360, 110], ['ppas', 640, 110], ['ppagent', 960, 110], ['pppay', 1180, 250],
+    ['maya', 90, 380], ['pip', 360, 380], ['expedia', 640, 380],
+    ['phone', 90, 620], ['pipas', 360, 680],
+    ['housing', 860, 520], ['scouts', 1150, 620],
+    ['reg', 90, 800], ['log', 360, 800], ['airas', 860, 800], ['airtool', 1160, 800],
+  ],
+  arrows: [
+    ['maya', 'pip', 'Handle my move, up to €5,000', 1],
+    ['pip', 'google', 'Is this really Maya?', 1],
+    ['pip', 'phone', 'Maya\'s own yes, for what matters', 7],
+    ['pip', 'pipas', 'Tokens that others can check', 5],
+    ['pip', 'airas', 'An access token for the search tool', 2],
+    ['pip', 'expedia', 'Run the move for Maya', 4],
+    ['expedia', 'housing', 'Find a flat, with a deposit up to €400', 5],
+    ['housing', 'scouts', 'Search listings, and nothing more', 5],
+    ['scouts', 'airas', 'A short-lived access token', 5],
+    ['scouts', 'airtool', 'Listings, without saying who for', 8],
+    ['expedia', 'ppas', 'A PayPal access token', 6],
+    ['expedia', 'ppagent', 'Close Maya\'s account', 6],
+    ['ppagent', 'pppay', 'Move exactly €1,500', 7],
+    ['ppco', 'pip', 'Keep Maya as a customer', 10],
+    ['reg', 'log', 'Who approved the transfer?', 11],
+  ],
+};

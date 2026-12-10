@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust Flow Walkthrough</title>
+<meta name="description" content="How trust flows when AI agents act for a person across organizations, layer by layer: who is involved, what happens, who trusts what and why, and how each trust is established.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="topbar"><a href="./" class="back">← Overview</a><span>How trust flows when AI agents act for a person</span></div>
+<div class="wrap">
+  <header class="glass">
+    <div>
+      <h1>How trust flows when AI agents act for a person</h1>
+      <p class="sub">Maya asks an AI agent to handle a move between cities. Many agents, from different companies, end up acting for Maya. Follow each step layer by layer, from who is involved down to the messages that make each party trust the next.</p>
+    </div>
+    <div class="hctl">
+      <div class="seg" id="theme" role="group" aria-label="Theme"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+      <a class="maplink" href="https://suhashere.github.io/agentic-standards/">Which standard solves which problem ↗</a>
+    </div>
+  </header>
+
+  <section class="glass howto" aria-label="How to read this">
+    <div><i style="background:var(--l0)">0</i><b>The scene</b>Who is involved, and which company each belongs to</div>
+    <div><i style="background:var(--l1)">1</i><b>What happens</b>What each one does, in plain words</div>
+    <div><i style="background:var(--l2)">2</i><b>Who trusts what, and why</b>What each party must believe before acting</div>
+    <div><i style="background:var(--l3)">3</i><b>How trust is established</b>The call flow, the standards, and the messages</div>
+  </section>
+
+  <section class="glass terms" aria-label="Terms">
+    <span><b>Authorization server</b> issues tokens (OAuth 2.0)</span>
+    <span><b>Resource server</b> a tool or API that accepts them</span>
+    <span><b>Access token</b> a limited permission, usable only with its holder's key</span>
+    <span><b>Delegation token</b> one link in a chain that narrows authority at each hop</span>
+    <span><em class="ill">Illustrative</em> the company does not offer this service today</span>
+  </section>
+
+  <nav class="steps" id="steps" aria-label="Steps"></nav>
+
+  <main class="glass viewer" id="viewer">
+    <div class="vhead"><div class="num" id="v-num">1</div><h2 id="v-title"></h2><p id="v-q"></p><div class="bookends" id="v-be"></div></div>
+    <div class="vbody" id="vbody">
+      <aside class="stack" aria-label="Layers">
+        <div class="cap">Layers</div>
+        <div class="plates" id="plates"></div>
+        <div class="keys"><kbd>←</kbd> <kbd>→</kbd> back and next<br><kbd>↑</kbd> <kbd>↓</kbd> change layer<br><kbd>0</kbd>–<kbd>3</kbd> jump to a layer</div>
+      </aside>
+      <section class="canvas">
+        <div class="stagehint" id="stagehint">Scroll sideways to see everyone ↔</div>
+        <div class="stagewrap" id="stagewrap">
+          <div class="stage" id="stage" role="img">
+            <div class="stagetag" id="stagetag"></div>
+            <div class="seg phase" id="phase" role="group" aria-label="State of each actor"><button type="button" data-p="before">Before</button><button type="button" data-p="after">After</button></div>
+            <svg class="lines" id="lines" aria-hidden="true">
+              <defs>
+                <marker id="ah-x" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--arrow)"/></marker>
+                <marker id="ah-i" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--l0)"/></marker>
+                <marker id="ah-u" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--o-maya)"/></marker>
+              </defs>
+              <g id="zones"></g><g id="tls"></g><g id="acts"></g>
+            </svg>
+            <div id="nodes"></div>
+            <div id="labels"></div>
+            <div class="stagekey" id="stagekey" hidden><span class="bd k-x"><i></i>Between organizations, needs a standard</span><span class="bd k-i"><i></i>Inside one organization</span><span class="bd k-u"><i></i>Maya and an app</span></div>
+          </div>
+        </div>
+        <div class="flow" id="flow" hidden></div>
+      </section>
+      <aside class="story" id="story" aria-live="polite"></aside>
+    </div>
+    <div class="vfoot">
+      <div class="crumb" id="crumb"></div>
+      <div class="btns"><button class="btn" id="back">← Back</button><button class="btn pri" id="next">Next →</button></div>
+    </div>
+  </main>
+  <footer>Company names are illustrative. Muse is Meta's personal agent, shown here as it could work with these specifications, not as it works today. No company named here is implied to support them. Example values are illustrative, and field names follow drafts that may still change.</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="common.js"></script>
+<script>
+const LAYERS = [
+  ['The scene', 'Who is involved', '--l0'],
+  ['What happens', 'What each one does', '--l1'],
+  ['Who trusts what', 'And why it is needed', '--l2'],
+  ['How trust is built', 'Call flow and messages', '--l3'],
+];
+const NUM = ['①','②','③','④','⑤','⑥'];
+
+let step = 1, layer = 0;
+const seen = new Set();
+const $ = id => document.getElementById(id);
+const stage = $('stage'), nodesEl = $('nodes'), labelsEl = $('labels');
+
+// step strip and layer plates
+$('steps').innerHTML = Object.entries(SCENES).map(([n, s]) => `<button type="button" data-step="${n}"><span class="n">${n}</span>${esc(s.title)}</button>`).join('');
+$('steps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) go(+b.dataset.step, layer); });
+$('plates').innerHTML = LAYERS.map(([name, sub, c], i) => `<button type="button" class="plate" data-layer="${i}" style="--lc:var(${c})" aria-label="Layer ${i}: ${name}"><span class="sheet"></span><span class="pl"><b>Layer ${i}</b>${name}</span></button>`).join('');
+$('plates').addEventListener('click', e => { const b = e.target.closest('[data-layer]'); if (b) go(step, +b.dataset.layer); });
+
+// actors on the stage persist between steps, so they glide to their new places
+const nodes = {};
+function placeActors(sc) {
+  const want = new Set(sc.actors.map(a => a[0]));
+  for (const id of Object.keys(nodes)) if (!want.has(id)) { const el = nodes[id]; delete nodes[id]; el.classList.add('enter'); setTimeout(() => el.remove(), 450); }
+  for (const [id, x, y] of sc.actors) {
+    let el = nodes[id];
+    if (!el) {
+      const [name, role, , ic] = ACTORS[id];
+      el = document.createElement('div');
+      el.className = 'actor enter'; el.dataset.id = id;
+      el.style.setProperty('--ac', orgVar(id));
+      el.innerHTML = `<div class="badges"></div>${ILLUSTRATIVE.has(id) ? '<span class="ill" title="This company does not offer this service today">Illustrative</span>' : ''}<div class="ic">${icon(ic)}</div><div class="nm">${esc(name)}</div><div class="rl">${esc(role)}</div><div class="stt"></div>`;
+      el.style.left = x + '%'; el.style.top = y + '%';
+      nodesEl.appendChild(el); nodes[id] = el;
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter')));
+    } else { el.style.left = x + '%'; el.style.top = y + '%'; }
+    el.querySelector('.badges').innerHTML = '';
+    el.classList.remove('fade', 'hi', 'ahi');
+  }
+}
+
+// geometry
+function boxOf(id) {
+  const s = stage.getBoundingClientRect(), r = nodes[id].getBoundingClientRect();
+  return { cx: r.left - s.left + r.width / 2, cy: r.top - s.top + r.height / 2, hw: r.width / 2 + 7, hh: r.height / 2 + 7 };
+}
+function edge(b, tx, ty) {
+  const dx = tx - b.cx, dy = ty - b.cy;
+  const t = Math.min(b.hw / Math.abs(dx || 1e-6), b.hh / Math.abs(dy || 1e-6));
+  return [b.cx + dx * t, b.cy + dy * t];
+}
+function curve(a, b, bend) {
+  const A = boxOf(a), B = boxOf(b);
+  const mx = (A.cx + B.cx) / 2, my = (A.cy + B.cy) / 2, dx = B.cx - A.cx, dy = B.cy - A.cy, d = Math.hypot(dx, dy) || 1;
+  const cx = mx - dy / d * bend, cy = my + dx / d * bend;
+  const [x0, y0] = edge(A, cx, cy), [x2, y2] = edge(B, cx, cy);
+  return { d: `M${x0.toFixed(1)} ${y0.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`, lx: .25 * x0 + .5 * cx + .25 * x2, ly: .25 * y0 + .5 * cy + .25 * y2 };
+}
+
+function drawZones(sc) {
+  const s = stage.getBoundingClientRect(), by = {};
+  // one zone per organization, split where its actors sit far apart on the stage
+  for (const [id, x, y] of sc.actors) {
+    const o = ACTORS[id][2]; if (o === 'indep') continue;
+    const groups = by[o] = by[o] || [];
+    const near = groups.filter(g => g.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 58));
+    const merged = [[x, y, nodes[id].getBoundingClientRect()], ...near.flat()];
+    by[o] = [...groups.filter(g => !near.includes(g)), merged];
+  }
+  const zs = Object.entries(by).flatMap(([o, gs]) => gs.map(g => [o, g.map(m => m[2])]));
+  $('zones').innerHTML = zs.map(([o, rs]) => {
+    const x = Math.min(...rs.map(r => r.left)) - s.left - 14, y = Math.min(...rs.map(r => r.top)) - s.top - 26;
+    const w = Math.max(...rs.map(r => r.right)) - s.left + 14 - x, h = Math.max(...rs.map(r => r.bottom)) - s.top + 14 - y;
+    return `<g class="zone" style="--zc:var(${ORGS[o][1]})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20"/><text x="${x + 14}" y="${y + 17}">${esc(ORGS[o][0])}</text></g>`;
+  }).join('');
+}
+
+function drawLines(animate) {
+  const sc = SCENES[step];
+  drawZones(sc);
+  // actions
+  // arrows between the same two actors fan out symmetrically
+  const key = (a, b) => [a, b].sort().join('|'), total = {}, pairs = {};
+  sc.actions.forEach(([a, b]) => { total[key(a, b)] = (total[key(a, b)] || 0) + 1; });
+  const acts = sc.actions.map(([a, b, short], i) => {
+    const k = key(a, b), j = pairs[k] = (pairs[k] ?? -1) + 1;
+    return { i, a, b, short, ...curve(a, b, (j - (total[k] - 1) / 2) * 96 * (a < b ? 1 : -1)) };
+  });
+  const showActs = layer >= 1;
+  $('acts').innerHTML = showActs ? acts.map(x => { const k = kindOf(x.a, x.b); return `<g class="act k-${k}${layer >= 2 ? ' dim' : ''}" data-i="${x.i}"><path d="${x.d}" marker-end="url(#ah-${k})"/></g>`; }).join('') : '';
+  $('stagekey').hidden = layer !== 1;
+  labelsEl.innerHTML = showActs ? acts.map(x => `<div class="alabel${layer >= 2 ? ' small' : ''}${animate ? ' hide' : ''}" data-i="${x.i}" style="left:${x.lx}px;top:${x.ly}px"><span class="no">${x.i + 1}</span><span class="t">${esc(x.short)}</span></div>`).join('') : '';
+  if (showActs && animate) {
+    $('acts').querySelectorAll('path').forEach((p, i) => {
+      const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      setTimeout(() => { p.style.strokeDashoffset = 0; }, 120 + i * 260);
+      setTimeout(() => { p.style.strokeDasharray = ''; }, 120 + i * 260 + 800);
+    });
+    labelsEl.querySelectorAll('.alabel').forEach((l, i) => setTimeout(() => l.classList.remove('hide'), 380 + i * 260));
+  }
+  // trust lines and badges
+  const tp = {};
+  $('tls').innerHTML = layer >= 2 ? sc.trust.map(([who, , , , by], i) => {
+    if (!by || by === who) return '';
+    const k = [who, by].sort().join('|'), j = tp[k] = (tp[k] ?? -1) + 1;
+    const A = boxOf(who), B = boxOf(by), far = Math.hypot(B.cx - A.cx, B.cy - A.cy) * .16;
+    const c = curve(who, by, (j % 2 ? -1 : 1) * (40 + 30 * j + far));
+    return `<g class="tl" data-t="${i}"><path d="${c.d}"/></g>`;
+  }).join('') : '';
+  for (const el of Object.values(nodes)) el.querySelector('.badges').innerHTML = '';
+  if (layer >= 2) {
+    sc.trust.forEach(([who], i) => nodes[who].querySelector('.badges').insertAdjacentHTML('beforeend', `<button type="button" class="tb" data-t="${i}" aria-label="Trust ${i + 1}" style="animation-delay:${animate ? 200 + i * 160 : 0}ms">${SHIELD}<span>${i + 1}</span></button>`));
+    requestAnimationFrame(() => $('tls').querySelectorAll('.tl').forEach((g, i) => setTimeout(() => g.classList.add('on'), animate ? 250 + i * 160 : 0)));
+  }
+}
+
+// each actor's before and after, as cards that open to show the details
+const openBA = new Set();
+function baHTML() {
+  const sc = SCENES[step], all = sc.actors.every(([id]) => openBA.has(step + ':' + id));
+  return `<div class="bahd"><h4>Each actor, before and after</h4><button type="button" class="baall" data-all="${all ? 'close' : 'open'}">${all ? 'Collapse all' : 'Expand all'}</button></div>
+    <p class="lead small">Open a card to see what that actor now knows or holds, who it came from, why it needs it, and when it is used.</p>
+    <div class="bas">${sc.actors.map(([id]) => {
+      const [b0, b1, facts = []] = (STATES[step] || {})[id] || ['', ''];
+      return `<details class="baa" data-id="${id}" style="--ac:${orgVar(id)}"${openBA.has(step + ':' + id) ? ' open' : ''}>
+        <summary><span class="ban">${esc(ACTORS[id][0])}</span>${facts.length ? `<span class="bac">${facts.length} ${facts.length === 1 ? 'detail' : 'details'}</span>` : ''}<span class="chev" aria-hidden="true"></span>
+          <span class="bab"><b>Before</b>${esc(b0)}</span><span class="bab a"><b>After</b>${esc(b1)}</span></summary>
+        ${facts.map(([w, f, y, u]) => `<dl class="baf"><dt>${esc(w)}</dt><dd><span>From</span>${esc(f)}</dd><dd><span>Why</span>${esc(y)}</dd><dd><span>Used</span>${esc(u)}</dd></dl>`).join('')}</details>`;
+    }).join('')}</div>`;
+}
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches || !d.matches('details.baa')) return;
+  const k = step + ':' + d.dataset.id;
+  d.open ? openBA.add(k) : openBA.delete(k);
+  const box = d.closest('.story'), btn = box && box.querySelector('.baall');
+  if (btn) { const all = [...box.querySelectorAll('details.baa')].every(x => x.open); btn.dataset.all = all ? 'close' : 'open'; btn.textContent = all ? 'Collapse all' : 'Expand all'; }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.baall'); if (!b) return;
+  const open = b.dataset.all === 'open';
+  b.closest('.story').querySelectorAll('details.baa').forEach(d => { d.open = open; });
+});
+// what would change if a hub stitched the step together from two-party sessions
+function hubHTML() {
+  const rows = HUB[step]; if (!rows) return '';
+  return `<div class="hub"><h4>If a hub stitched this together</h4>
+    <p class="lead small">Each middle agent would keep two-party sessions and hold the shared state itself, instead of the protocol carrying one dialog.</p>
+    ${rows.map(([what, hub, car, k]) => `<div class="hubr"><div class="hubw">${esc(what)}${k === 'e' ? '<span class="hubk e">Either works</span>' : '<span class="hubk">Carried does better</span>'}</div>
+      <div class="hubc"><div class="h"><b>With a hub</b>${esc(hub)}</div><div class="c"><b>Carried in the dialog</b>${esc(car)}</div></div></div>`).join('')}</div>`;
+}
+// what each company in this step offers today, with links to the real service
+function realHTML() {
+  const orgs = [...new Set(SCENES[step].actors.map(([id]) => ACTORS[id][2]))].filter(o => REAL[o]);
+  if (!orgs.length) return '';
+  return `<h4>In the real world</h4><div class="reals">${orgs.map(o => { const [has, adds, links] = REAL[o]; return `<div class="real" style="--ac:var(${ORGS[o][1]})">
+    <div class="rn">${esc(ORGS[o][0])}</div><p><b>Today</b>${esc(has)}</p><p><b>Added here</b>${esc(adds)}</p>
+    <div class="rl">${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`; }).join('')}</div>`;
+}
+// story panel for each layer
+function storyHTML() {
+  const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
+  const kick = `<div class="kick" style="--lc:var(${lc})"><i></i>Layer ${layer} · ${lname}</div>`;
+  if (layer === 0) return `${kick}<h3>${esc(sc.title)}</h3><p class="lead">${esc(sc.story)}</p>
+    <ul class="cast">${sc.actors.map(([id]) => { const [n, r, o, ic] = ACTORS[id]; return `<li style="--ac:${orgVar(id)}"><span class="ic">${icon(ic)}</span><div><b>${esc(n)}${ILLUSTRATIVE.has(id) ? ' <em class="ill">Illustrative</em>' : ''}</b><span>${esc(r)}</span></div></li>`; }).join('')}</ul>${realHTML()}${baHTML()}`;
+  if (layer === 1) return `${kick}<h3>What each one does</h3>
+    <ol class="acts">${sc.actions.map(([a, b, , long], i) => `<li data-i="${i}"><span class="no">${i + 1}</span><div><div class="who">${esc(ACTORS[a][0])} → ${esc(ACTORS[b][0])}</div>${esc(long)}<div>${bdTag(kindOf(a, b), a, b)}</div></div></li>`).join('')}</ol>
+    ${baHTML()}`;
+  const cards = sc.trust.map(([who, what, why, how, by, st], i) => `<div class="tcard" data-t="${i}">
+      <div class="th"><span class="sh">${SHIELD}<span>${i + 1}</span></span><div><div class="tw">${esc(ACTORS[who][0])} must trust</div><div class="tt">${esc(what)}</div></div></div>
+      <dl><div><dt>Why it needs this</dt><dd>${esc(why)}</dd></div><div><dt>How it can</dt><dd>${esc(how)}</dd></div></dl>
+      ${by && by !== who ? `<div class="by">Vouched for by <b>${esc(ACTORS[by][0])}</b></div>` : ''}
+      ${layer === 3 ? `<div class="goto">${st.map(k => `<button type="button" data-st="${k}">✓ Established in box ${k}</button>`).join('')}</div>` : ''}
+    </div>`).join('');
+  const tnote = sc.trustNote ? `<p class="tnote">${esc(sc.trustNote)}</p>` : '';
+  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p>${tnote}<div class="trusts">${cards}</div>${hubHTML()}${baHTML()}`;
+  const lanes = FLOWS[step].p.map(([k]) => sc.lanes[k]).filter(Boolean);
+  const map = [...new Set(lanes)].filter(id => ACTORS[id][4] !== ACTORS[id][0]).map(id => `<span><b>${esc(ACTORS[id][0])}</b> is ${esc(ACTORS[id][4])} in the specifications</span>`).join('');
+  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}${tnote}<div class="trusts">${cards}</div>${hubHTML()}${baHTML()}`;
+}
+
+// organization boundaries: which exchanges need a standard, and which can stay proprietary
+function orgOf(id, other) {
+  const o = ACTORS[id][2];
+  if (id === 'phone') return PHONE_ORG;
+  return o === 'indep' ? 'indep:' + id : o;
+}
+const orgName = (id, other) => { const o = orgOf(id, other); return o.startsWith('indep:') ? ACTORS[id][0] : ORGS[o][0]; };
+function kindOf(a, b) {
+  const oa = orgOf(a, b), ob = orgOf(b, a);
+  if (oa === ob) return 'i';
+  if (oa === 'maya' || ob === 'maya') return 'u';
+  return 'x';
+}
+function bdTag(k, a, b) {
+  const A = orgName(a, b), B = orgName(b, a);
+  const t = k === 'x' ? `${A} ↔ ${B} · needs a standard`
+    : k === 'i' ? `Inside ${A} · can be proprietary`
+    : k === 'f' ? `Inside ${A} · its format needs a standard, as others check it`
+    : `Maya and ${orgOf(a, b) === 'maya' ? B : A} · their own design`;
+  return `<span class="bd k-${k}"><i></i>${esc(t)}</span>`;
+}
+function boundary(n, no, la, lb) {
+  const sc = SCENES[n], ov = (BOUNDARY[n] || {})[no];
+  let a = sc.lanes[la], b = sc.lanes[lb];
+  if (ov && ov[1]) { a = ov[1]; b = ov[2]; }
+  return { k: ov ? ov[0] : kindOf(a, b), a, b };
+}
+
+// layer 3: the call flow, with real-world names and trust markers on the state boxes
+function chip(k) {
+  const [t, label, , url] = S[k];
+  const cls = t === 'o' ? 'chip o' : t === 'p' ? 'chip c' : 'chip c a';
+  const logo = t === 'o' ? '' : '<img src="cisco.svg" alt="Cisco">';
+  const pend = t === 'a' ? '<span class="pend">awaiting submission</span>' : '';
+  return `<a class="${cls}" data-k="${k}" href="${url}" target="_blank" rel="noopener">${logo}${esc(label)}${pend}</a>`;
+}
+const small = k => chip(k).replace('class="chip', 'class="chip sm');
+const tags = ks => ks.length ? `<div class="tags">${ks.map(small).join('')}</div>` : '';
+function exPanel(id, num, text) {
+  const blocks = (EX[id] || []).map(([title, src]) => {
+    const notes = [];
+    const lines = src.split('\n').map(line => {
+      const at = line.indexOf(' ⟸ ');
+      if (at < 0) return `<span class="cl">${esc(line) || ' '}</span>`;
+      notes.push(rename(line.slice(at + 3).trim()));
+      return `<span class="cl hl">${esc(line.slice(0, at).replace(/\s+$/, ''))}<b class="mk">${notes.length}</b></span>`;
+    }).join('');
+    const list = notes.map((t, k) => `<li><b class="mk">${k + 1}</b><span>${esc(t)}</span></li>`).join('');
+    return `<div class="exb"><div class="ext">${esc(rename(title))}</div><pre class="code">${lines}</pre>${list ? `<ol class="exn">${list}</ol>` : ''}</div>`;
+  }).join('');
+  return `<div class="exrow" hidden data-panel="${id}"><button type="button" class="exclose" aria-label="Close example">×</button><div class="exh"><span class="no">${num}</span>${esc(text)}</div>${blocks}</div>`;
+}
+function seq(n) {
+  const f = FLOWS[n], sc = SCENES[n];
+  const idx = Object.fromEntries(f.p.map((p, i) => [p[0], i])), N = f.p.length;
+  const trustAt = {};
+  sc.trust.forEach(([, what, , , , st], i) => st.forEach(k => (trustAt[k] = trustAt[k] || []).push(i)));
+  let no = 0, since = 0, sk = 0;
+  const count = { x: 0, i: 0, f: 0, u: 0 };
+  const rows = f.m.map(([a, b, text, ks, r, ex]) => {
+    if (a === '=') {
+      const range = no > since + 1 ? `after messages ${since + 1}–${no}` : `after message ${no}`;
+      since = no; sk++;
+      const tw = (trustAt[sk] || []).map(i => `<span class="tw">${SHIELD}Trust ${i + 1}</span>`).join('');
+      return `<div class="state" id="st-${sk}"><div class="sh"><span class="stag">✓ ${sk} · Now established</span><span class="sr">${range}</span>${tw}<div class="st">${esc(rename(b))}</div></div><ul>${text.map(t => `<li>${esc(rename(t))}</li>`).join('')}</ul></div>`;
+    }
+    if (a === '-') return `<div class="note">${esc(rename(b))}${tags(text)}</div>`;
+    if (a === '?') return `<div class="note reason"><b class="wl">Why</b>${esc(rename(b))}${tags(text)}</div>`;
+    const i = idx[a], j = idx[b], num = ++no, t = rename(text);
+    const bd = i === j ? null : boundary(n, num, a, b);
+    if (bd) count[bd.k]++;
+    const bdh = bd ? `<span class="bdw">${bdTag(bd.k, bd.a, bd.b)}</span>` : '';
+    const lbl = `<span class="no">${num}</span>${esc(t)}${ex ? '<span class="exbadge" aria-hidden="true">{ }</span>' : ''}`;
+    const tog = ex ? ` data-ex="${ex}" tabindex="0" role="button" aria-expanded="false" aria-label="Message ${num}, show what is sent"` : '';
+    const panel = ex ? exPanel(ex, num, t) : '';
+    if (i === j) {
+      const end = i === N - 1, col = end ? `${i} / ${i + 2}` : `${i + 1} / ${i + 3}`;
+      return `<div class="self${end ? ' end' : ''}${ex ? ' has-ex' : ''}" style="grid-column:${col}"${tog}><div class="box">${lbl}${tags(ks)}</div></div>${panel}`;
+    }
+    const lo = Math.min(i, j), hi = Math.max(i, j);
+    let a0 = lo, a1 = hi;
+    while (a1 - a0 < Math.min(2, N - 1)) { if (a0 > 0 && (lo - a0 <= a1 - hi || a1 === N - 1)) a0--; else a1++; }
+    const w = a1 - a0 + 1, pad = k => ((k + 0.5) / w * 100).toFixed(3) + '%';
+    return `<div class="m ${i < j ? 'ltr' : 'rtl'}${r ? ' r' : ''}${ex ? ' has-ex' : ''} k-${bd.k}" style="grid-column:${a0 + 1} / span ${w}"${tog}>
+      <div class="lbl"><span class="t">${lbl}${tags(ks)}${bdh}</span></div><div class="ln" style="margin-left:${pad(lo - a0)};margin-right:${pad(a1 - hi)}"></div></div>${panel}`;
+  }).join('');
+  const heads = f.p.map(([k, name]) => {
+    const id = sc.lanes[k];
+    const nm = id ? ACTORS[id][0] : name, spec = id ? ACTORS[id][4] : '';
+    return `<div class="head" style="--ac:${id ? orgVar(id) : 'var(--line)'}">${esc(nm)}${spec && spec !== nm ? `<small>${esc(spec)} in the spec</small>` : ''}${id && ILLUSTRATIVE.has(id) ? '<em class="ill">Illustrative</em>' : ''}</div>`;
+  }).join('');
+  const SUM = {
+    x: ['message crosses organizations, and needs a standard', 'messages cross organizations, and need a standard'],
+    f: ['message stays inside one organization, but carries something others check, so its format needs a standard', 'messages stay inside one organization, but carry something others check, so their format needs a standard'],
+    i: ['message stays inside one organization, and can be proprietary', 'messages stay inside one organization, and can be proprietary'],
+    u: ['message is between Maya and an organization\'s own page or app', 'messages are between Maya and an organization\'s own page or app'],
+  };
+  const sum = Object.keys(SUM).filter(k => count[k]).map(k => `<span class="bd k-${k}"><i></i><b>${count[k]}</b> ${SUM[k][count[k] === 1 ? 0 : 1]}</span>`).join('');
+  return { sum, html: `<div class="seq" style="--n:${N}"><div class="heads">${heads}</div><div class="rows"><div class="lanes">${'<i></i>'.repeat(N)}</div>${rows}</div></div>` };
+}
+function flowHTML() {
+  const ks = CARDS[step - 1][3], q = seq(step);
+  const uses = ks.map(k => `<tr><td>${chip(k)}</td><td>${esc(rename((HOW[step] && HOW[step][k]) || S[k][4]))}</td></tr>`).join('');
+  return `<div class="fsec">Call flow</div>
+    <div class="fkey"><span><i></i>request</span><span><i class="d"></i>response</span><span><i class="s"></i>check made by one party</span><span><b class="wl">Why</b>why the next messages are needed</span><span><i class="ok"></i>what is established</span><span><b class="exbadge">{ }</b>click to see what is sent</span></div>
+    <p class="exnote">Message bodies use the names in the specifications, such as pip.example for Muse. Example values are illustrative.</p>
+    <div class="fsec">Where standards are needed</div>
+    <p class="exnote">Each message says whether it stays inside one organization, where any design works, or crosses to another, where both sides must follow the same standard.</p>
+    <div class="bdsum">${q.sum}</div>
+    ${SCENES[step].internal ? `<p class="inote"><span class="bd k-i"><i></i>Inside Muse</span>${esc(SCENES[step].internal)}</p>` : ''}
+    <div class="flowscroll">${q.html}</div>
+    <div class="fsec">What each standard does in this step</div>
+    <table class="uses"><tbody>${uses}</tbody></table>`;
+}
+
+// before and after: what each actor holds or knows
+let phase = 'before', phaseT;
+function setPhase(p, flip) {
+  phase = p;
+  document.querySelectorAll('#phase button').forEach(x => x.setAttribute('aria-pressed', x.dataset.p === p));
+  const st = STATES[step] || {};
+  for (const [id, el] of Object.entries(nodes)) {
+    const t = st[id] ? st[id][p === 'before' ? 0 : 1] : '', box = el.querySelector('.stt');
+    box.textContent = t; box.hidden = !t;
+    el.classList.toggle('after', p === 'after');
+    if (flip) { box.classList.remove('flip'); void box.offsetWidth; box.classList.add('flip'); }
+  }
+  if (layer < 3 && stepDrawn === step) { clearTimeout(lineT); lineT = setTimeout(() => drawLines(false), 450); }
+}
+$('phase').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { clearTimeout(phaseT); setPhase(b.dataset.p, true); } });
+
+// rendering a step and layer
+let stepDrawn = 0, lineT;
+function render(animate) {
+  const sc = SCENES[step], [, , lc] = LAYERS[layer];
+  $('v-num').textContent = step;
+  $('v-title').textContent = sc.title;
+  $('v-q').textContent = CARDS[step - 1][2];
+  const [b0, b1] = BOOKENDS[step];
+  $('v-be').innerHTML = `<div class="b0"><b>Step ${step} starts with</b>${esc(b0)}</div><div class="ar" aria-hidden="true">→</div><div class="b1"><b>It ends with</b>${esc(b1)}</div>`;
+  document.querySelectorAll('#steps [data-step]').forEach(b => {
+    b.toggleAttribute('aria-current', +b.dataset.step === step);
+    if (+b.dataset.step === step) b.setAttribute('aria-current', 'step');
+    b.classList.toggle('seen', seen.has(+b.dataset.step));
+  });
+  const cur = document.querySelector(`#steps [data-step="${step}"]`), strip = $('steps');
+  if (cur) strip.scrollTo({ left: cur.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'smooth' });
+  document.querySelectorAll('.plate').forEach(p => { const i = +p.dataset.layer; p.classList.toggle('on', i <= layer); p.classList.toggle('cur', i === layer); p.setAttribute('aria-pressed', i === layer); });
+  $('stagetag').style.setProperty('--lc', `var(${lc})`);
+  $('stagetag').innerHTML = `<i>${layer}</i>${esc(LAYERS[layer][0])}`;
+  stage.setAttribute('aria-label', `${sc.title}: ${sc.actors.map(a => ACTORS[a[0]][0]).join(', ')}`);
+  const deep = layer === 3;
+  $('vbody').classList.toggle('deep', deep);
+  $('stagewrap').hidden = deep;
+  $('stagehint').hidden = deep;
+  $('flow').hidden = !deep;
+  const st = $('story'); st.innerHTML = storyHTML(); st.firstElementChild && [...st.children].forEach(c => c.classList.add('in'));
+  st.style.setProperty('--lc', `var(${lc})`);
+  if (deep) { $('flow').innerHTML = flowHTML(); }
+  else {
+    const moved = stepDrawn !== step;
+    if (moved) { placeActors(sc); $('acts').innerHTML = ''; $('tls').innerHTML = ''; labelsEl.innerHTML = ''; $('zones').innerHTML = ''; stepDrawn = step; }
+    clearTimeout(lineT); clearTimeout(phaseT);
+    const want = layer === 0 ? 'before' : 'after';
+    if (moved || want === 'before') setPhase('before', false);
+    lineT = setTimeout(() => drawLines(animate), moved ? 720 : 0);
+    if (want === 'after' && (moved || phase !== 'after')) phaseT = setTimeout(() => setPhase('after', true), (moved ? 760 : 40) + (animate && layer === 1 ? 300 + sc.actions.length * 260 : 0));
+  }
+  // footer
+  const nx = layer < 3 ? `Next: layer ${layer + 1}, ${LAYERS[layer + 1][0].toLowerCase()}` : step < 11 ? `Next step: ${SCENES[step + 1].title}` : 'Start again';
+  $('next').textContent = nx + ' →';
+  $('back').disabled = step === 1 && layer === 0;
+  $('crumb').textContent = `Step ${step} of 11 · Layer ${layer} of 3`;
+  if (layer === 3) seen.add(step);
+  try { history.replaceState(null, '', `#${step}-${layer}`); } catch (e) {}
+}
+function go(s, l, animate = true) {
+  step = Math.min(11, Math.max(1, s)); layer = Math.min(3, Math.max(0, l));
+  render(animate);
+}
+$('next').addEventListener('click', () => layer < 3 ? go(step, layer + 1) : go(step < 11 ? step + 1 : 1, 0));
+$('back').addEventListener('click', () => layer > 0 ? go(step, layer - 1) : go(step - 1, 3));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, [data-ex]') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); $('next').click(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); $('back').click(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); go(step, layer + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); go(step, layer - 1); }
+  else if (/^[0-3]$/.test(e.key)) go(step, +e.key);
+});
+new ResizeObserver(() => { if (layer < 3 && stepDrawn === step) { clearTimeout(lineT); lineT = setTimeout(() => drawLines(false), 60); } }).observe(stage);
+
+// linking the story panel and the stage
+function hiTrust(i, on) {
+  document.querySelectorAll(`.tcard[data-t="${i}"], .tl[data-t="${i}"]`).forEach(x => x.classList.toggle('hi', on));
+  const t = SCENES[step].trust[i]; if (!t) return;
+  for (const id of [t[0], t[4]]) if (id && nodes[id]) nodes[id].classList.toggle('hi', on);
+}
+function hiAct(i, on) {
+  document.querySelectorAll(`.acts li[data-i="${i}"], .act[data-i="${i}"], .alabel[data-i="${i}"]`).forEach(x => x.classList.toggle('hi', on));
+  const a = SCENES[step].actions[i]; if (!a) return;
+  for (const id of [a[0], a[1]]) if (nodes[id]) nodes[id].classList.toggle('ahi', on);
+}
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('[data-t]'), a = e.target.closest('.acts li, .alabel');
+  document.querySelectorAll('.hi, .ahi').forEach(x => { if (!x.closest('.seq')) x.classList.remove('hi', 'ahi'); });
+  if (t) hiTrust(+t.dataset.t, true);
+  if (a) hiAct(+a.dataset.i, true);
+});
+document.addEventListener('click', e => {
+  const tb = e.target.closest('.tb');
+  if (tb) { const c = document.querySelector(`.tcard[data-t="${tb.dataset.t}"]`); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); hiTrust(+tb.dataset.t, true); } return; }
+  const g = e.target.closest('[data-st]');
+  if (g) { const b = $('st-' + g.dataset.st); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 1600); } return; }
+  const x = e.target.closest('.exclose');
+  if (x) { const el = x.parentElement.previousElementSibling; toggleEx(el); el.focus(); return; }
+  const el = e.target.closest('[data-ex]');
+  if (el && !e.target.closest('a')) toggleEx(el);
+});
+document.addEventListener('keydown', e => {
+  const el = e.target.closest && e.target.closest('[data-ex]');
+  if (el && e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleEx(el); }
+});
+function toggleEx(el) {
+  const panel = el.nextElementSibling, open = el.getAttribute('aria-expanded') !== 'true';
+  el.setAttribute('aria-expanded', open); panel.hidden = !open;
+}
+
+// tooltip on standards
+const tip = $('tip');
+function show(el) {
+  const k = el.dataset.k, [, label, doc, url] = S[k];
+  const here = HOW[step] && HOW[step][k];
+  const where = url.includes('datatracker') ? 'Datatracker' : url.includes('github.com') ? 'repository' : 'specification';
+  tip.innerHTML = `<div class="tt">${esc(label)}</div><div class="doc">${esc(doc)}</div>
+    ${here ? `<div class="solves"><b>In step ${step}</b>${esc(rename(here))}</div>` : ''}
+    <div class="solves${here ? ' gen' : ''}"><b>${here ? 'In general' : 'Solves'}</b>${esc(S[k][4])}</div><div class="go">Click to open the ${where} ↗</div>`;
+  const r = el.getBoundingClientRect();
+  tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.bottom + 10;
+  if (y + h > innerHeight - 8) y = r.top - h - 10;
+  tip.style.left = x + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+const hide = () => tip.classList.remove('on');
+document.addEventListener('mouseover', e => { const c = e.target.closest('.chip[data-k]'); c ? show(c) : hide(); });
+document.addEventListener('focusin', e => { const c = e.target.closest('.chip[data-k]'); if (c) show(c); });
+document.addEventListener('focusout', hide);
+addEventListener('scroll', hide, { passive: true, capture: true });
+
+// start from the address, such as #7-2 for step 7, layer 2
+const m0 = /^#(\d+)-([0-3])$/.exec(location.hash);
+go(m0 ? +m0[1] : 1, m0 ? +m0[2] : 0);
+</script>
+</body>
+</html>
