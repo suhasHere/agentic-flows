@@ -84,27 +84,28 @@ const SCENES = {
     lanes: { maya: 'maya', pip: 'pip', mcp: 'airtool', las: 'airas', up: 'airup' },
   },
   3: {
-    title: 'Every agent proves which software it is',
-    story: 'Muse will hire Expedia\'s trip agent for the move. Before anyone relies on that agent, it needs a badge that proves which software it is, separate from whom it works for.',
-    actors: [['expplat', 16, 50], ['expedia', 50, 50], ['rcv', 84, 50]],
+    title: 'Muse checks which software it is hiring',
+    story: 'Muse wants to hire Expedia\'s trip agent for the move. Before relying on it, Muse asks for the agent\'s card and checks that the answer comes from Expedia\'s real software, not an impostor. Whom the agent may act for is a separate question, answered by Maya\'s delegation tokens later.',
+    actors: [['pip', 16, 50], ['expedia', 50, 50], ['expplat', 84, 50]],
     actions: [
-      ['expedia', 'expplat', 'Badge, please', 'Expedia\'s agent creates a secret key that never leaves its machine, and asks the platform it runs on for a badge.'],
-      ['expplat', 'expedia', 'Badge', 'The platform checks which software is running, and issues a badge naming the agent and its key.'],
-      ['expedia', 'rcv', 'Badge and proof', 'On every call, the agent shows its badge with a fresh proof made with its key, for that one request.'],
+      ['expedia', 'expplat', 'Identity token, please', 'When Expedia\'s agent starts, it creates a secret key that never leaves its machine, and asks the platform it runs on for a workload identity token.'],
+      ['expplat', 'expedia', 'Workload identity token', 'The platform checks which software is running, and signs a token naming the agent and its key. It renews the token while the agent runs.'],
+      ['pip', 'expedia', 'Your card, signed', 'The trigger. Before hiring the agent, Muse asks for its card, signs the request with Muse\'s own workload identity token, and requires a signed answer.'],
+      ['expedia', 'pip', 'Signed card', 'The agent answers with its card, its workload identity token, and a signature made with its key that covers the card and Muse\'s request.'],
     ],
     trust: [
-      ['expplat', 'That it is badging the real agent', 'A badge is only as good as its issuer\'s check. Badging an impostor would let it pass as Expedia\'s agent everywhere.', 'The platform checks the software from the machine and container it runs on.', null, [1]],
-      ['rcv', 'That the caller is really Expedia\'s agent', 'Anyone can claim to be Expedia. Acting on an impostor\'s request could leak Maya\'s data or spend Maya\'s money.', 'The badge is signed by Expedia\'s platform, and the proof shows the caller holds the badge\'s key, for this request only.', 'expplat', [2]],
-      ['rcv', 'Nothing about whom the agent works for', 'Expedia\'s agent works for many people. Its badge must not be mistaken for permission to act for Maya.', 'The badge carries no permissions. Permission comes separately, from Maya\'s chain of delegation tokens.', null, [2]],
+      ['expplat', 'That it is vouching for the real agent', 'A workload identity token is only as good as its issuer\'s check. Issuing one to an impostor would let it pass as Expedia\'s agent everywhere.', 'The platform checks the software from the machine and container it runs on.', null, [1]],
+      ['expedia', 'Which software is asking', 'The agent describes itself differently to different peers, and should know whom it is answering.', 'Muse\'s request carries Muse\'s own workload identity token and a signature made with its key.', 'pip', [2]],
+      ['pip', 'That the card comes from Expedia\'s real agent', 'Anyone can publish a card claiming to be Expedia. Hiring an impostor could leak Maya\'s data or spend Maya\'s money.', 'The token is signed by Expedia\'s platform, and the signature, made with the key the token names, covers this card and echoes Muse\'s own request, so it cannot be an old answer.', 'expplat', [2]],
+      ['pip', 'Nothing about whom the agent works for', 'Expedia\'s agent works for many people. Its identity must not be mistaken for permission to act for Maya.', 'The token carries no permissions. Permission comes separately, from Maya\'s chain of delegation tokens.', null, [2]],
     ],
-    lanes: { plat: 'expplat', atlas: 'expedia', rcv: 'rcv' },
+    lanes: { pip: 'pip', plat: 'expplat', atlas: 'expedia' },
   },
   4: {
     title: 'Muse opens a conversation with Expedia',
     story: 'Muse hires Expedia\'s trip agent for the move. They talk through message relays run by others, so each side must be sure of the other end, not of the relays.',
     actors: [['pip', 16, 32], ['relays', 50, 76], ['expedia', 84, 32]],
     actions: [
-      ['pip', 'expedia', 'Reads its profile', 'Muse reads Expedia\'s published profile to learn what the agent offers.'],
       ['pip', 'relays', 'Opens the task', 'Muse opens a conversation for the move, with a fresh random value and the delegation tokens Expedia will need, all signed.'],
       ['relays', 'expedia', 'Carries it', 'The relays carry the message to Expedia\'s agent.'],
       ['expedia', 'pip', 'Accepts, via the relays', 'Expedia\'s agent accepts, signing Muse\'s random value and adding one of its own, which Muse signs back.'],
@@ -112,7 +113,6 @@ const SCENES = {
     trust: [
       ['expedia', 'That the opening came from Muse, unchanged', 'Relays could alter or replay messages. Expedia must not start work on a forged or old request.', 'Muse\'s signature covers this exact message, including a fresh random value.', 'pip', [1]],
       ['pip', 'That Expedia\'s agent is live at the other end', 'A recorded reply could be replayed by someone else posing as Expedia.', 'Expedia\'s agent signs Muse\'s fresh random value, which only a live agent could do now.', 'expedia', [2]],
-      ['pip', 'The profile only as a claim', 'Anyone can publish a profile saying it is Expedia.', 'Muse relies on the signed proofs that follow, not on the profile.', null, [2]],
       ['relays', 'Nothing beyond delivery', 'Relays are run by others. Trusting them with more would let them act as Muse or Expedia.', 'Everything they carry is signed end to end and bound to one message, so they can read it but not reuse it.', null, [2]],
     ],
     lanes: { pip: 'pip', relays: 'relays', atlas: 'expedia' },
@@ -258,6 +258,7 @@ const RENAME = [
   [/the bank's own/g, 'PayPal\'s own'], [/(?<!-)the bank's/g, 'PayPal\'s'], [/(?<![-\w])the bank\b/g, 'PayPal'],
   [/(?<![-\w])[Bb]ank token/g, 'PayPal token'], [/(?<![-\w])The bank\b/g, 'PayPal'], [/(?<![-\w])bank's/g, 'PayPal\'s'],
   [/Expedia's agent's agent/g, 'Expedia\'s agent'],
+  [/\bDomain P\b/g, 'Meta'], [/\bDomain A\b/g, 'Expedia'], [/\bDomain B\b/g, 'PayPal'], [/\bDomain L\b/g, 'Airbnb'],
 ];
 
 // What each actor holds or knows before and after each step: [before, after, details],
@@ -418,57 +419,69 @@ const STATES = {
   ]
  },
  "3": {
-  "expplat": [
-   "Runs the agent",
-   "Has badged the agent and its key",
+  "pip": [
+   "Wants to hire Expedia's agent, but cannot tell it from an impostor",
+   "Knows the card came from Expedia's real agent, but not yet whom it may act for",
    [
     [
-     "Which software is running, and its key",
-     "Its own check of the machine and container",
-     "To vouch only for the real agent",
-     "Badging the agent"
-    ]
-   ]
-  ],
-  "expedia": [
-   "Running, but unknown to others",
-   "Holds a badge tied to its own key",
-   [
+     "That the card came from Expedia's agent, unchanged",
+     "Expedia's workload identity token, under Expedia's published keys, and a signature tied to Muse's request",
+     "To hire only the real agent",
+     "The hire in step 4"
+    ],
     [
-     "A badge naming the agent and its key",
-     "Expedia's platform",
-     "To prove which software it is",
-     "Every call to another party"
-    ]
-   ]
-  ],
-  "rcv": [
-   "Cannot tell who is calling",
-   "Knows the caller is Expedia's agent, but not for whom",
-   [
-    [
-     "That the caller is Expedia's agent",
-     "The badge, under Expedia's published keys, and a fresh proof",
-     "To refuse impostors",
-     "Each request"
+     "What the agent offers",
+     "The claims the card discloses",
+     "To decide whether to hire it",
+     "Step 4"
     ],
     [
      "Nothing yet about whom the agent acts for",
      "No one, by design",
      "Permission comes separately, from Maya's chain of delegation tokens",
-     "Steps 5 and 6"
+     "Steps 4 to 6"
+    ]
+   ]
+  ],
+  "expedia": [
+   "Running, but unknown to others",
+   "Holds a workload identity token, and has shown it to Muse",
+   [
+    [
+     "A workload identity token naming the agent and its key",
+     "Expedia's platform",
+     "To prove which software it is",
+     "Every call it makes or answers"
+    ],
+    [
+     "That Muse is asking",
+     "Muse's own workload identity token and signature",
+     "To know whom it describes itself to",
+     "This request"
+    ]
+   ]
+  ],
+  "expplat": [
+   "Runs the agent",
+   "Has vouched for the agent and its key",
+   [
+    [
+     "Which software is running, and its key",
+     "Its own check of the machine and container",
+     "To vouch only for the real agent",
+     "Issuing and renewing the token"
     ]
    ]
   ]
  },
  "4": {
   "pip": [
-   "Holds Maya's access token, and has not met Expedia",
+   "Has checked Expedia's agent, but has not hired it",
    "In a live conversation with Expedia's agent",
    [
     [
      "That the other end is Expedia's agent, live now",
-     "Its badge, and its signature over Muse's fresh value",
+     "Its signature over Muse's fresh value, made with the key its workload identity token names",
      "To hand over the task safely",
      "The whole move"
     ]
@@ -487,7 +500,7 @@ const STATES = {
    ]
   ],
   "expedia": [
-   "Has a badge, but no task",
+   "Has a workload identity token, but no task",
    "Has the task, and the delegation tokens Muse offered",
    [
     [
@@ -628,7 +641,7 @@ const STATES = {
    [
     [
      "That Expedia's agent is the one the hand-off names",
-     "Expedia's agent's badge",
+     "Expedia's agent's workload identity token",
      "To give the grant only to the agent Muse chose",
      "Issuing the grant"
     ]
@@ -1041,7 +1054,7 @@ const STATES = {
 const BOOKENDS = {
   1: ['Maya wants help with the move. Muse knows nothing about Maya, and can do nothing for Maya.', 'Muse knows it is Maya, and has recorded in its own system that Maya allows up to €5,000. Maya\'s phone can sign approvals that only Maya can make.'],
   2: ['Muse has never used Airbnb\'s search tool, and has no account there.', 'Muse holds an access token that works only for searching, only at this tool, and has listings it treats as information.'],
-  3: ['Expedia\'s agent is running, but nobody can tell it apart from an impostor.', 'Expedia\'s agent holds a badge tied to its own key, so any service can check which software is calling.'],
+  3: ['Muse wants to hire Expedia\'s agent, but cannot tell it apart from an impostor.', 'Muse has the agent\'s card, signed with the key in its workload identity token, so Muse knows which software it is hiring.'],
   4: ['Muse holds Maya\'s access token, but has never spoken to Expedia\'s agent.', 'Muse and Expedia\'s agent are in a live conversation for the move, each sure of the other end.'],
   5: ['Expedia\'s agent has the task, but no agent below it has any authority.', 'A chain of shrinking delegation tokens runs from Muse to eight scouts, each able to search and nothing more.'],
   6: ['PayPal knows Maya, but has never dealt with Muse or Expedia.', 'Expedia\'s agent holds a PayPal access token for the closure, and both sides have agreed the terms.'],
@@ -1137,7 +1150,7 @@ const ILLUSTRATIVE = new Set(['pipas', 'attester', 'expedia', 'expplat', 'housin
 const STORY = {
   1: 'Maya signs in to Muse with Google, and allows up to €5,000 for the move.',
   2: 'Muse looks at flats itself, using Airbnb\'s search tool for the first time.',
-  3: 'Before Muse hires Expedia\'s trip agent, the agent proves which software it is, with a badge from the platform it runs on.',
+  3: 'Before hiring Expedia\'s trip agent, Muse asks for its card and checks the agent\'s workload identity token, so Muse knows which software it is hiring.',
   4: 'Muse hires Expedia\'s trip agent, and opens a dialog for the move.',
   5: 'Expedia hands the flat hunt to its housing agent and eight scouts, each with a narrower delegation token. The scouts use the Airbnb tool from step 2.',
   6: 'To close Maya\'s old account, Expedia\'s agent gets a PayPal access token through Muse\'s authorization server.',
@@ -1205,8 +1218,8 @@ const PICTURE = {
     3: {
       nodes: [['expplat', 640, 560]],
       arrows: [
-        ['pip', 'expedia', 'Prove which software you are', 3],
-        ['expedia', 'expplat', 'A fresh badge that names my software', 3],
+        ['pip', 'expedia', 'Your card, signed by your software', 3],
+        ['expedia', 'expplat', 'A workload identity token', 3],
       ],
     },
     9: {

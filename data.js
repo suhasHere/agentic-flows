@@ -75,10 +75,11 @@ const S = {
   pacetel: ['a','PACE for Telephony','draft-nandakumar-agentproto-pace-telephony',GH('draft-nandakumar-agentproto-pace-telephony'),'Carries an agent dialog over SIP and the PSTN, and records what STIR attested about the call.'],
   ppagents: ['a','Privacy Pass for Delegated Agents','draft-nandakumar-privacypass-delegated-agents',GH('draft-nandakumar-privacypass-delegated-agents'),'Lets a delegated agent search unlinkably, proving authorization without revealing the person.'],
 };
+
 const CARDS = [
   [1,'Maya signs in to Pip','Who is the person, and can a statement be proven to come from them rather than their agent?',['oidc','oauth21','par','pkce','rar','dpop','oidcp','kbia']],
   [2,'Pip uses an unfamiliar tool','Can an agent get a narrow token for a tool it has never seen, with no prior registration?',['mcp','prm','asmeta','cimd','resind','tokex']],
-  [3,'Agents get their own identities','Which agent is this, and does it hold its own key?',['wcreds','wpt','whttpsig','spiffe','aims','httpsig','sdcard','dpophs']],
+  [3,'Agents get their own identities','Which agent is this, and does it hold its own key?',['wcreds','wpt','whttpsig','spiffe','aims','httpsig','sdcard','a2a']],
   [4,'Pip opens a dialog with Atlas','Are both ends authenticated end to end through relays, and is every message bound to one task?',['moqt','c4m','a2a','dbind','pace','pacehttp','wptmsg','dpopmsg','wptmoqt','topo']],
   [5,'Delegation down the housing branch','Does authority narrow at every hop, signed by the agent that delegates it?',['tokex','actor','asor','dsdjwt','dbc','rarn','withheld']],
   [6,'Crossing into the bank','How does delegated authority cross into another organization\'s authorization server?',['idchain','idjag','txn','jwtauth','abte']],
@@ -88,6 +89,7 @@ const CARDS = [
   [10,'After the move','Whose side is the other party on, why is it calling, and can the person decline further contact?',['pace','pacetel','stir','rcd','unsub'],'Only PACE covers this for agents; existing standards cover phone and email'],
   [11,'Answering the regulator','Can anyone prove, months later, who authorized what and whether it was within the delegation?',['scitt','trail','roughtime','pace','paceauthz','dbc']],
 ];
+
 const HOW = {
   1: {
     oidc: 'Pip receives an ID Token for Maya from the OpenID Provider, checks its signature, audience and nonce, and starts its own session. The pairwise subject keeps other parties from linking Maya.',
@@ -109,13 +111,13 @@ const HOW = {
   },
   3: {
     wcreds: 'Each platform issues its agents a Workload Identity Token naming the agent and a key only that instance holds.',
-    wpt: 'On each HTTP request an agent proves it holds its key, bound to the target and to the other tokens on the request.',
-    whttpsig: 'Where the body matters, as for a transfer, the agent signs the method, path and body instead.',
+    wpt: 'Later, on each HTTP request, as to Ledger in step 6, Atlas proves it holds its key, bound to the target and to the other tokens on the request.',
+    whttpsig: 'Pip signs its request and requires a signed answer, so the card Atlas returns is bound to Atlas\'s key and to this one request.',
     spiffe: 'Platforms attest each agent from node and container attributes before issuing its identity.',
     aims: 'Keeps which software is calling separate from on whose behalf, so each can be withdrawn alone.',
-    httpsig: 'The signature format the WIMSE and DPoP variants use to cover the request body.',
+    httpsig: 'The signature format WIMSE uses to cover a request, or a response and the request it answers.',
     sdcard: 'An agent describes itself with claims it discloses selectively to the peer that asks.',
-    dpophs: 'An agent that holds a DPoP-bound token covers the transfer body with its DPoP key.'
+    a2a: 'Pip reads Atlas\'s Agent Card to learn what it offers. The card is a claim until the signature checks out.'
   },
   4: {
     moqt: 'Pip and Atlas share no server and talk through MOQT relays that terminate TLS on each hop.',
@@ -189,11 +191,6 @@ const HOW = {
   }
 };
 
-// call flows: participants, then messages [from, to, what is exchanged, standards, isResponse, example].
-// from === to is a check a party makes, ['-', text, standards] is a note across the flow,
-// ['?', text, standards] says why the next messages are needed,
-// and ['=', headline, facts] is the state reached once the messages before it complete.
-// An example id names an entry in EX, shown when the message is clicked.
 const FLOWS = {
   1: { p: [['maya','Maya','in a browser'],['phone','Maya\'s phone','OP\'s app'],['pip','Pip','Domain P'],['op','Maya\'s OP','identity provider'],['asp','AS-P','Domain P']], m: [
     ['maya','pip','GET Pip\'s web app. Maya asks to sign in.',[]],
@@ -274,28 +271,26 @@ const FLOWS = {
     ['mcp','pip','200: tools/call result. Listings are data, never authorization.',['mcp'],1],
     ['=', 'Pip has listings, and no more authority than before', ['The upstream API saw the tool\'s own token, never Pip\'s', 'Nothing in the results can grant Pip anything']],
   ]},
-  3: { p: [['plat','Atlas\'s platform','Domain A'],['atlas','Atlas','Domain A'],['rcv','Any receiver']], m: [
-    ['?','A token says on whose behalf an agent acts, not which software is calling. Atlas needs its own identity from its platform, bound to a key on this instance, so a receiver can tell a genuine Atlas from an impostor.',['wcreds']],
+  3: { p: [['pip','Pip','Domain P'],['atlas','Atlas','Domain A'],['plat','Atlas\'s platform','Domain A']], m: [
+    ['?','A token says on whose behalf an agent acts, not which software is calling. Atlas needs its own identity from its platform, bound to a key on this instance, so Pip now, and Ledger later, can tell a genuine Atlas from an impostor.',['wcreds']],
     ['atlas','atlas','Generate a key that never leaves this instance',['wcreds']],
     ['atlas','plat','Ask for a workload identity, proving possession of the key',['wcreds']],
     ['plat','plat','Attest the workload from node and container attributes',['spiffe']],
-    ['plat','atlas','Workload Identity Token naming the agent and confirming the key',['wcreds'],1,'p3-wit'],
+    ['plat','atlas','Workload Identity Token (WIT) naming the agent and confirming the key',['wcreds'],1,'p3-wit'],
+    ['-','The platform usually issues the WIT when Atlas starts, and renews it while Atlas runs, so Atlas already holds one when Pip arrives',[]],
     ['=', 'Atlas has a workload identity', ['Atlas holds a WIT from its platform, naming the agent and confirming its key', 'The key never leaves this instance, so a copied WIT is useless']],
-    ['?','A receiver usually learns what an agent does before calling it. Disclosing only some claims keeps Atlas from revealing more about itself than this peer needs.',['sdcard']],
-    ['rcv','atlas','GET Atlas\'s agent description',['sdcard']],
-    ['atlas','rcv','200: the description, disclosing only the claims this peer needs',['sdcard'],1],
-    ['atlas','rcv','Request with the WIT and a WPT bound to the target (aud), the WIT (wth) and the token on the request (ath)',['wcreds','wpt'],0,'p3-wpt'],
-    ['-','Where the body matters, as for a transfer, Atlas signs the whole request instead of sending a WPT',[]],
-    ['atlas','rcv','Request with the WIT and an HTTP Message Signature over method, path and body',['whttpsig','httpsig','dpophs'],0,'p3-sig'],
-    ['rcv','rcv','Verify the WIT under Domain A\'s trust bundle, then the proof under the key the WIT confirms',['wcreds','wpt']],
-    ['rcv','rcv','The WIT says which software is calling. Delegation says on whose behalf.',['aims']],
-    ['rcv','atlas','200: response',[],1],
-    ['=', 'The receiver knows which software is calling', ['The request came from Atlas, under Domain A\'s trust bundle', 'The proof names this target and this token, so it cannot be replayed elsewhere', 'Whose behalf Atlas acts on is still open. Delegation answers that.']],
+    ['?','This is the trigger. Pip wants to hire Atlas for the move, so before relying on it Pip asks what it offers and checks which software is answering. Disclosing only some claims keeps Atlas from revealing more about itself than Pip needs.',['sdcard','a2a']],
+    ['-','Pip runs on Domain P\'s platform and holds its own WIT, obtained the same way',['wcreds']],
+    ['pip','atlas','GET Atlas\'s Agent Card or SD-Card, signed with Pip\'s WIT key and requiring a signed response (wimse-sign-response)',['a2a','sdcard','whttpsig','httpsig'],0,'p3-get'],
+    ['atlas','atlas','Verify Pip\'s WIT under Domain P\'s trust bundle, then the request signature',['wcreds','whttpsig']],
+    ['atlas','pip','200: the card, disclosing only the claims Pip needs, with Atlas\'s WIT and a signature that echoes Pip\'s nonce (wimse-req-nonce)',['sdcard','whttpsig','httpsig'],1,'p3-desc'],
+    ['pip','pip','Verify the WIT under Domain A\'s trust bundle, then the signature under the key the WIT confirms',['wcreds','whttpsig']],
+    ['pip','pip','The WIT says which software is answering. The card\'s contents are still claims, and delegation will say on whose behalf.',['aims']],
+    ['=', 'Pip knows which software it is about to hire', ['The card came from Atlas, under Domain A\'s trust bundle, and was not altered on the way', 'Whose behalf Atlas acts on is still open. Pip\'s delegations answer that in step 4.']],
+    ['-','From here on, everything Atlas sends carries the WIT with a fresh proof from the same key: a WPT inside each PACE message in step 4, and with each HTTP request to Ledger in step 6',['wpt','wptmsg']],
   ]},
   4: { p: [['pip','Pip','Domain P'],['relays','MOQT relays','relay operators'],['atlas','Atlas','Domain A']], m: [
-    ['?','Anyone can publish a card that claims to be Atlas. Pip reads it to learn what Atlas offers, and relies on the proofs that follow to know it is really Atlas.',['a2a']],
-    ['pip','atlas','GET Atlas\'s Agent Card or SD-Card',['a2a','sdcard']],
-    ['atlas','pip','200: the card. Its contents are claims, not proof.',['a2a','sdcard'],1],
+    ['-','Pip already has Atlas\'s card and has checked its WIT, in step 3',['a2a']],
     ['?','Relays let one dialog reach many agents. Because each credential is bound to a key and each proof to one message, a relay that reads them still cannot reuse them.',['moqt','wptmsg']],
     ['pip','relays','PACE OPEN of d-task, with nonce N_a, the delegations for Atlas, and a WPT whose mth hashes this OPEN',['pace','wptmsg'],0,'p4-open'],
     ['relays','relays','Authorize only the tracks they carry. They can read the credentials but not reuse them.',['moqt','c4m']],
@@ -351,7 +346,7 @@ const FLOWS = {
     ['asb','asb','Verify G under AS-P\'s key, apply bank policy, map Maya to the bank\'s identifier',['idchain']],
     ['asb','atlas','200: bank token, act is Atlas with Pip beneath, cnf is Atlas\'s key',['actor','abte','dpop'],1,'p6-bt'],
     ['=', 'Atlas can act at the bank', ['The bank token names the bank\'s own identifier for Maya, with Atlas acting and Pip beneath', 'It is bound to Atlas\'s key', 'The bank decided under its own policy. AS-P\'s grant was evidence, not a command.']],
-    ['atlas','ledger','PACE OPEN of d-bank over HTTP, with the token, purpose "close the account" and basis "existing relationship"',['pacehttp','pace'],0,'p6-open'],
+    ['atlas','ledger','PACE OPEN of d-bank over HTTP, with the token, purpose "close the account" and basis "existing relationship", carrying Atlas\'s WIT and a WPT',['pacehttp','pace','wpt'],0,'p6-open'],
     ['ledger','ledger','Check the token, and the bank\'s own records of Maya',['pace']],
     ['ledger','atlas','PACE ACCEPT',['pace'],1],
     ['?','Each side should know whether the other is a person or an agent, and whose side it is on, before anything is agreed.',['pace']],
@@ -487,8 +482,6 @@ const FLOWS = {
   ]},
 };
 
-// Examples of what each message carries. Each entry is a list of [title, text] blocks.
-// In the text, a line containing " ⟸ " is highlighted, and what follows the marker is its explanation.
 const EX = {
 'p1-auth': [['Pip\'s login request, as the browser sends it to Maya\'s OP', `GET /authorize?response_type=code
   &client_id=https://pip.example/client  ⟸ Pip is the relying party, so the ID Token will be addressed to Pip
@@ -739,28 +732,21 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
     "jwk": {"kty": "OKP", "crv": "Ed25519", "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"}  ⟸ Key held only by this running instance
   }
 }`]],
-'p3-wpt': [['Request carrying the badge and a proof', `POST /accounts/close HTTP/1.1
-Host: ledger.bank.example
-Authorization: DPoP eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWItMSJ9…
-Workload-Identity-Token: eyJ0eXAiOiJ3aXQrand0IiwiYWxnIjoi…  ⟸ The badge from step 3
-Workload-Proof-Token: eyJ0eXAiOiJ3cHQrand0IiwiYWxnIjoi…  ⟸ A fresh proof for this request, decoded below`],
- ['Workload Proof Token, decoded payload', `{
-  "aud": "https://ledger.bank.example/accounts/close",  ⟸ Valid only at this target
-  "jti": "wpt-4c1b",
-  "exp": 1796700330,
-  "wth": "M4Hb1xQ0n…",  ⟸ Hash of the WIT, so the proof cannot be paired with another badge
-  "ath": "fUHyO2r2Z3…"  ⟸ Hash of the access token on the same request. Inside a bank, tth covers a Txn-Token the same way.
-}`]],
-'p3-sig': [['Signed request, where the body matters', `POST /payments HTTP/1.1
-Host: pay.bank.example
+'p3-get': [['Signed request from Pip', `GET /.well-known/agent-card.json HTTP/1.1
+Host: atlas.example
+Workload-Identity-Token: eyJ0eXAiOiJ3aXQrand0IiwiYWxnIjoi…  ⟸ Pip's own WIT, from Domain P's platform
+Signature-Input: wimse=("@method" "@path" "@query" "workload-identity-token");created=1796700200;expires=1796700260;nonce="r4Tq9ZbX2mLk7vNe";tag="wimse-workload-to-workload";wimse-aud="https://atlas.example";wimse-sign-response  ⟸ wimse-sign-response: Atlas must sign its answer, or fail
+Signature: wimse=:Hn3xQ0vKp7w…:  ⟸ Made with the key Pip's WIT confirms`]],
+'p3-desc': [['Signed response from Atlas', `HTTP/1.1 200 OK
 Content-Type: application/json
-Content-Digest: sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:  ⟸ Hash of the body, so the amount is covered
-Workload-Identity-Token: eyJ0eXAiOiJ3aXQrand0IiwiYWxnIjoi…
-Signature-Input: wimse=("@method" "@target-uri" "content-digest" "workload-identity-token");created=1796700300;expires=1796700330;nonce="Yz8k1";tag="wimse-workload-to-workload"  ⟸ The parts of the request that the signature covers
-Signature: wimse=:wPr0tTmYm0k…:
+Content-Digest: sha-256=:k7Pq2vN0aYc3LwX9mE1rT5sJbH8uF4gD6oZiQyRlM0A=:  ⟸ Hash of the body, so the card cannot be altered on the way
+Workload-Identity-Token: eyJ0eXAiOiJ3aXQrand0IiwiYWxnIjoi…  ⟸ Atlas's WIT from message 4
+Signature-Input: wimse=("@status" "@method";req "@path";req "@query";req "content-type" "content-digest" "workload-identity-token");created=1796700201;expires=1796700261;nonce="Jm8sW1cQy5Pd0aRh";tag="wimse-workload-to-workload";wimse-req-nonce="r4Tq9ZbX2mLk7vNe"  ⟸ Echoes Pip's nonce, so this answer cannot be replayed to another request
+Signature: wimse=:pQ7vR0kXm2y…:  ⟸ Made with the key Atlas's WIT confirms
 
-{"amount": {"value": "1500.00", "currency": "EUR"},
- "creditor_iban": "PT50000201231234567890154"}`]],
+{"name": "Atlas trip agent",
+ "skills": ["plan_trip", "book_travel", "pay_supplier"],
+ "_sd": ["Xq3…", "b9L…"]}  ⟸ SD-Card. Other claims stay hidden unless disclosed.`]],
 
 'p4-open': [['PACE OPEN for d-task', `{
   "version": 1,
@@ -983,6 +969,18 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
     "access_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWItMSJ9…",
     "proof": "eyJ…"
   }
+}`],
+ ['The HTTP request around it, carrying the WIT and a WPT', `POST /pace HTTP/1.1
+Host: ledger.bank.example
+Content-Type: application/pace+json
+Workload-Identity-Token: eyJ0eXAiOiJ3aXQrand0IiwiYWxnIjoi…  ⟸ Atlas's WIT from step 3
+Workload-Proof-Token: eyJ0eXAiOiJ3cHQrand0IiwiYWxnIjoi…  ⟸ A fresh proof for this request, decoded below`],
+ ['Workload Proof Token, decoded payload', `{
+  "aud": "https://ledger.bank.example/pace",  ⟸ Valid only at this target
+  "jti": "wpt-4c1b",
+  "exp": 1796700330,
+  "wth": "M4Hb1xQ0n…",  ⟸ Hash of the WIT, so the proof cannot be paired with another WIT
+  "ath": "fUHyO2r2Z3…"  ⟸ Hash of the access token in the OPEN
 }`]],
 'p6-decl': [['Atlas\'s DECLARE, excerpt', `{
   "type": "DECLARE",
