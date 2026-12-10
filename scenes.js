@@ -1132,3 +1132,43 @@ const REAL = {
 
 // Actors that do not exist today as shown. Each gets a small "Illustrative" tag.
 const ILLUSTRATIVE = new Set(['pipas', 'attester', 'expedia', 'expplat', 'housing', 'scouts', 'airtool', 'airas', 'airup', 'ppagent', 'ppco']);
+
+// The overview at the top: one line per step, and every actor described the same way
+const STORY = {
+  1: 'Maya signs in to Muse with Google, and allows up to €5,000 for the move.',
+  2: 'Muse looks at flats itself, using Airbnb\'s search tool for the first time.',
+  3: 'Expedia\'s trip agent gets its own workload identity, so others can tell it from an impostor.',
+  4: 'Muse hires Expedia\'s trip agent, and opens a dialog for the move.',
+  5: 'Expedia hands the flat hunt to its housing agent and eight scouts, each with a narrower delegation token. The scouts use the Airbnb tool from step 2.',
+  6: 'To close Maya\'s old account, Expedia\'s agent gets a PayPal access token through Muse\'s authorization server.',
+  7: 'PayPal asks for approval of one transfer, and Maya approves €1,500, on the phone and in PayPal\'s app.',
+  8: 'The scouts search without revealing whom they search for.',
+  9: 'Maya stops the housing search, and the stop and the withdrawal reach every scout.',
+  10: 'After the move, PayPal\'s company agent gets in touch, and Maya opts out of further contact.',
+  11: 'Months later, a regulator checks who approved the transfer, from records nobody could alter.',
+};
+// actor: [role in standards terms, what it does in the move, what Muse uses it for ('' if Muse does not deal with it directly)]
+const OVERVIEW = {
+  maya: ['The principal, and the OAuth resource owner', 'The person everyone acts for. Sets the limits and approves what matters.', 'Muse acts for Maya, and asks Maya to approve what matters'],
+  phone: ['A device holding a key bound to Maya', 'Signs Maya\'s approvals, only after Maya\'s fingerprint', 'To get Maya\'s own approval, which Muse cannot fake'],
+  google: ['OpenID Provider', 'Signs Maya in, and vouches for the key on Maya\'s phone', 'To know that the person is Maya, and to hear if Maya signs out'],
+  pip: ['AI agent, OAuth client, and controller of the task\'s dialog', 'Maya\'s agent. Plans the move and hands parts of it to others.', ''],
+  pipas: ['Authorization server', 'Records Maya\'s limit, and signs the root delegation token and the hand-off to PayPal', 'To turn Maya\'s limit into tokens other companies can check'],
+  attester: ['Privacy Pass attester and issuer', 'Gives the scouts anonymous tokens after checking their delegation chain', ''],
+  expedia: ['AI agent, OAuth client, and controller of its dialogs', 'Runs the move for Muse, and delegates parts of it within Expedia', 'To hand over the move'],
+  expplat: ['Workload identity issuer', 'Gives Expedia\'s agents their own identity, tied to their keys', ''],
+  housing: ['AI agent', 'Finds the flat, pays the deposit, and directs the scouts', ''],
+  scouts: ['AI agents and OAuth clients', 'Search listings, each with a narrow, short-lived token', ''],
+  airtool: ['Resource server, an MCP server', 'Answers listing searches', 'To search for flats itself, in step 2'],
+  airas: ['Authorization server', 'Issues access tokens for the search tool, to Muse and later to the scouts', 'To get an access token for the search tool'],
+  airup: ['Resource server', 'Answers the search tool, which uses its own token', ''],
+  ppas: ['Authorization server', 'Turns Muse\'s grant into a PayPal access token, and approves the single transfer', 'To get account access after the move, in step 10'],
+  ppagent: ['AI agent, and resource server for the PayPal access token', 'Closes Maya\'s account with Expedia\'s agent', ''],
+  ppsvc: ['Internal services', 'Do the closure\'s work inside PayPal, with an internal token', ''],
+  pppay: ['Resource server', 'Moves money, only with approval for that exact transfer', ''],
+  ppco: ['AI agent', 'Speaks for PayPal after the move', 'To hear PayPal\'s closing statement, and record Maya\'s opt-out'],
+  relays: ['MOQT relays', 'Carry Muse\'s dialog with Expedia, without being able to reuse it', 'To reach Expedia\'s agent'],
+  ohttp: ['Oblivious HTTP relay', 'Hides the scouts\' network addresses from Airbnb', ''],
+  log: ['Transparency log, with witnesses', 'Keeps every signed record, in an order nobody can rewrite', ''],
+  reg: ['Regulator', 'Checks, months later, who approved what', ''],
+};
