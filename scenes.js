@@ -194,7 +194,7 @@ const SCENES = {
   9: {
     title: '"Stop the housing search"',
     story: 'Maya finds a flat another way and tells Muse to stop the housing search. The stop has to reach scouts Maya has never heard of, and their permits must stop working.',
-    actors: [['maya', 12, 24], ['google', 12, 78], ['pip', 32, 50], ['expedia', 56, 18], ['housing', 56, 50], ['scouts', 56, 84], ['airas', 86, 62]],
+    actors: [['maya', 10, 26], ['google', 10, 76], ['pip', 30, 50], ['expedia', 52, 26], ['housing', 52, 76], ['scouts', 72, 76], ['airas', 91, 26]],
     actions: [
       ['maya', 'pip', 'Stop the search', 'Maya tells Muse to stop the housing search.'],
       ['pip', 'expedia', 'Cancel', 'Muse cancels, and the cancel flows down to the housing agent and every scout.'],
@@ -1077,3 +1077,38 @@ const BOUNDARY = {
 };
 // Maya's phone runs Google's app, so its messages count as Google's
 const PHONE_ORG = 'google';
+
+// If a hub stitched each step together from two-party sessions, instead of the protocol carrying one
+// dialog: [what is at stake, with a hub, carried in the dialog, which does better: 'c' carried, 'e' either]
+const HUB = {
+  4: [
+    ['Who can check Muse\'s opening', 'Only Expedia\'s agent, on its own session with Muse', 'Every participant checks Muse\'s signed opening, which names the dialog and who is invited', 'c'],
+    ['Proof that both ends are live', 'Each session makes its own handshake, if any', 'Both ends sign the other\'s fresh value inside the dialog', 'c'],
+  ],
+  5: [
+    ['The link between hops', 'Kept in each middle agent\'s memory', 'Each dialog names its parent, and each permit names the dialog it was given in', 'c'],
+    ['A loop of delegations', 'Visible only in the permit chain', 'Also visible in the dialog lineage, so an agent that appears twice is refused', 'c'],
+    ['If Expedia\'s agent fails', 'Every session it holds is lost, and the scouts run until their permits expire', 'Another agent can take over as controller, keeping the same dialog', 'c'],
+  ],
+  6: [
+    ['Keeping PayPal out of the housing branch', 'Natural, because every session is separate', 'Expedia\'s agent keeps the bank dialog\'s parent link to itself', 'e'],
+  ],
+  7: [
+    ['The transfer request on its way to Maya', 'Each hop repackages it, and could change the amount', 'PayPal\'s signed request travels unchanged, and the answer binds its hash', 'c'],
+    ['Whom PayPal\'s agent believes', 'Only Expedia\'s agent, its hub', 'Maya\'s own signature, checked under Google\'s statement', 'c'],
+  ],
+  8: [
+    ['Nine parties in one search', 'The housing agent sends a copy to each scout, and sees everything', 'One dialog encrypted for the group, with keys that change when a scout leaves', 'c'],
+  ],
+  9: [
+    ['Stopping the whole tree', 'Each middle agent passes the stop on by its own logic', 'The stop follows the dialog links, and the worst outcome comes back up', 'c'],
+    ['Was the deposit paid before the stop?', 'Each session has its own order, and only the hub\'s view joins them', 'One numbered sequence of changes', 'c'],
+    ['Withdrawing one scout', 'End that scout\'s session', 'Remove the scout, and the search continues', 'c'],
+  ],
+  10: [
+    ['Maya\'s opt-out', 'Lives in one session, so a new session starts without it', 'Recorded in the ended dialog\'s result, which binds the bank', 'c'],
+  ],
+  11: [
+    ['What the regulator gets', 'One log per session per company, joined by each hub', 'One hash-chained history per dialog, linked to its children', 'c'],
+  ],
+};

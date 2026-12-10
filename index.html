@@ -180,6 +180,19 @@ h1 { margin: 0 0 6px; font-size: 27px; font-weight: 700; letter-spacing: -.02em;
 .ba td.a { color: var(--ok-text); }
 .story h4 { margin: 18px 0 2px; font-size: 13.5px; }
 .story .lead.small { font-size: 12.5px; margin-bottom: 10px; }
+.hub { margin-top: 18px; }
+.hub h4 { margin: 0 0 2px !important; }
+.hubr { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--edge); }
+.hubw { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.hubk { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok-text); }
+.hubk.e { background: var(--chip); color: var(--muted); border: 1px solid var(--edge); }
+.hubc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hubc > div { padding: 7px 9px; border-radius: 9px; font-size: 12.5px; }
+.hubc b { display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+.hubc .h { background: var(--await-bg); } .hubc .h b { color: var(--await); }
+.hubc .c { background: var(--ok-bg); } .hubc .c b { color: var(--ok-text); }
+.deep .hub > div.hubr { display: grid; grid-template-columns: 260px 1fr; gap: 12px; align-items: start; }
+.deep .hubw { margin: 0; }
 .bas { display: grid; gap: 10px; }
 .deep .bas { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
 .bahd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 18px; }
@@ -631,6 +644,14 @@ document.addEventListener('click', e => {
   const open = b.dataset.all === 'open';
   b.closest('.story').querySelectorAll('details.baa').forEach(d => { d.open = open; });
 });
+// what would change if a hub stitched the step together from two-party sessions
+function hubHTML() {
+  const rows = HUB[step]; if (!rows) return '';
+  return `<div class="hub"><h4>If a hub stitched this together</h4>
+    <p class="lead small">Each middle agent would keep two-party sessions and hold the shared state itself, instead of the protocol carrying one dialog.</p>
+    ${rows.map(([what, hub, car, k]) => `<div class="hubr"><div class="hubw">${esc(what)}${k === 'e' ? '<span class="hubk e">Either works</span>' : '<span class="hubk">Carried does better</span>'}</div>
+      <div class="hubc"><div class="h"><b>With a hub</b>${esc(hub)}</div><div class="c"><b>Carried in the dialog</b>${esc(car)}</div></div></div>`).join('')}</div>`;
+}
 // story panel for each layer
 function storyHTML() {
   const sc = SCENES[step], [lname, , lc] = LAYERS[layer];
@@ -647,10 +668,10 @@ function storyHTML() {
       ${layer === 3 ? `<div class="goto">${st.map(k => `<button type="button" data-st="${k}">✓ Established in box ${k}</button>`).join('')}</div>` : ''}
     </div>`).join('');
   const tnote = sc.trustNote ? `<p class="tnote">${esc(sc.trustNote)}</p>` : '';
-  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p>${tnote}<div class="trusts">${cards}</div>${baHTML()}`;
+  if (layer === 2) return `${kick}<h3>What each party must trust, and why</h3><p class="lead">Before acting, each party needs to believe something it cannot see for itself. Each card says why that belief is needed, and what makes it safe to hold.</p>${tnote}<div class="trusts">${cards}</div>${hubHTML()}${baHTML()}`;
   const lanes = FLOWS[step].p.map(([k]) => sc.lanes[k]).filter(Boolean);
   const map = [...new Set(lanes)].filter(id => ACTORS[id][4] !== ACTORS[id][0]).map(id => `<span><b>${esc(ACTORS[id][0])}</b> is ${esc(ACTORS[id][4])} in the specifications</span>`).join('');
-  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}${tnote}<div class="trusts">${cards}</div>${baHTML()}`;
+  return `${kick}<h3>How each trust is established</h3><p class="lead">The call flow below shows every message. Green boxes mark the points where a trust from layer 2 is established. Use the buttons to jump to them, and click a message marked <span class="exbadge">{ }</span> to see what it carries.</p>${map ? `<div class="castmap">${map}</div>` : ''}${tnote}<div class="trusts">${cards}</div>${hubHTML()}${baHTML()}`;
 }
 
 // organization boundaries: which exchanges need a standard, and which can stay proprietary
