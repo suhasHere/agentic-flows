@@ -1137,7 +1137,7 @@ const ILLUSTRATIVE = new Set(['pipas', 'attester', 'expedia', 'expplat', 'housin
 const STORY = {
   1: 'Maya signs in to Muse with Google, and allows up to €5,000 for the move.',
   2: 'Muse looks at flats itself, using Airbnb\'s search tool for the first time.',
-  3: 'Expedia\'s trip agent gets its own workload identity, so others can tell it from an impostor.',
+  3: 'Before Muse hires Expedia\'s trip agent, the agent proves which software it is, with a badge from the platform it runs on.',
   4: 'Muse hires Expedia\'s trip agent, and opens a dialog for the move.',
   5: 'Expedia hands the flat hunt to its housing agent and eight scouts, each with a narrower delegation token. The scouts use the Airbnb tool from step 2.',
   6: 'To close Maya\'s old account, Expedia\'s agent gets a PayPal access token through Muse\'s authorization server.',
@@ -1205,8 +1205,8 @@ const PICTURE = {
     3: {
       nodes: [['expplat', 640, 560]],
       arrows: [
-        ['expedia', 'expplat', 'A badge that names my software', 3],
-        ['expedia', 'ppagent', 'Check my badge on every call', 3],
+        ['pip', 'expedia', 'Prove which software you are', 3],
+        ['expedia', 'expplat', 'A fresh badge that names my software', 3],
       ],
     },
     9: {
